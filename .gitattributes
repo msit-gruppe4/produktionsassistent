@@ -6,3 +6,6 @@
 *.jpg binary
 *.docx binary
 *.pdf binary
+
+# Dokumente zählen nicht zur Sprachstatistik von GitHub
+docs/** linguist-documentation

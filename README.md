@@ -13,6 +13,16 @@ Ein Assistent für die Disposition eines Automobilzulieferers. Er liest eingehen
 
 > **Die KI liest und schlägt vor. Fester Code prüft und ändert. Ein Mensch entscheidet.**
 
+![Cockpit des Produktionsassistenten: offene Entscheidungen, gefährdete Aufträge, Auslastung und Prioritätsmatrix](docs/ui-entwurf/5-tabler-cockpit.png)
+
+## Für Prüferinnen und Prüfer: Einstieg in fünf Minuten
+
+1. **Worum es geht:** diese Seite bis „Ergebnisse“ lesen.
+2. **Das System erklärt:** [docs/00-Systemueberblick-fuer-das-Team.md](docs/00-Systemueberblick-fuer-das-Team.md), ohne Programmierwissen lesbar.
+3. **Nachweise:** [Evaluationsberichte](eval/ergebnisse/), [Testset](eval/testset.json), [automatische Tests](../../actions).
+4. **n8n:** [die acht Workflows](n8n/export-github/) mit Import-Anleitung.
+5. **Projektarbeit nach IHK-Gliederung:** Abschnitt [IHK-Projektarbeit](#ihk-projektarbeit) weiter unten.
+
 ---
 
 ## Das Problem
@@ -31,7 +41,7 @@ Lieferanten, Kunden, Instandhaltung und Personalabteilung melden alles per Mail,
 ## Architektur
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph N8N["n8n"]
     W1["Workflow 1<br/>Mail-Eingang Gmail"]
     W3["Workflow 3<br/>Alarme und Freigaben"]
