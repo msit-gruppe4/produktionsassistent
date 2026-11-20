@@ -1,0 +1,21 @@
+# Prüft bei jedem Push, ob Schlüssel, private Daten oder verbotene Dateien im Repo liegen.
+# Ein rotes Kreuz heißt: sofort ansehen, bei einem Schlüssel diesen beim Anbieter neu erzeugen.
+name: Privatsphäre-Check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Schlüsselmuster (geheimnis-check aus dem Projekt)
+        run: python3 n8n/geheimnis-check.py
+      - name: Mailadressen, lokale Pfade, verbotene Dateien
+        run: python3 .github/scripts/privatsphaere.py

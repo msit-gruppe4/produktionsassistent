@@ -1,0 +1,8 @@
+# Zeilenenden einheitlich halten (Windows und Mac im Team)
+* text=auto
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.docx binary
+*.pdf binary
