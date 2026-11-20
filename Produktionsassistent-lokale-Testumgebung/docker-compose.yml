@@ -1,0 +1,50 @@
+# Produktionsassistent als lokale Testumgebung: n8n, Assistent und Qdrant auf dem eigenen Rechner.
+# Gleiche n8n-Version wie auf dem Server (2.44.7), damit geänderte Workflows zurück passen.
+# Start im Ordner "Produktionsassistent-lokale-Testumgebung":  docker compose up -d --build
+# Werte kommen aus der Datei .env (Vorlage: env-vorlage.txt).
+services:
+  n8n:
+    image: n8nio/n8n:2.44.7
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"            # n8n im Browser: http://localhost:5678
+    environment:
+      GENERIC_TIMEZONE: Europe/Berlin
+      TZ: Europe/Berlin
+      N8N_SECURE_COOKIE: "false"   # nur lokal ohne HTTPS
+      N8N_DIAGNOSTICS_ENABLED: "false"
+    volumes:
+      - n8n-daten:/home/node/.n8n
+
+  produktionsassistent:
+    build: ..                  # baut aus dem Projektordner (Dockerfile)
+    container_name: produktionsassistent
+    restart: unless-stopped
+    ports:
+      - "3080:3080"            # Assistent im Browser: http://localhost:3080
+    environment:
+      DASHBOARD_USER: ${DASHBOARD_USER:-team}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD}
+      INGEST_TOKEN: ${INGEST_TOKEN}
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook/produktionsassistent
+      N8N_WEBHOOK_TOKEN: ${N8N_WEBHOOK_TOKEN}
+      APP_INTERNAL_URL: http://produktionsassistent:3080
+      APP_PUBLIC_URL: http://localhost:3080
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      REPLY_ADDRESS: ${REPLY_ADDRESS:-}
+      DAILY_BUDGET_USD: "1"
+    volumes:
+      - assistent-daten:/app/data
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.0
+    container_name: qdrant
+    restart: unless-stopped
+    volumes:
+      - qdrant-daten:/qdrant/storage
+
+volumes:
+  n8n-daten:
+  assistent-daten:
+  qdrant-daten:

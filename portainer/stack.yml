@@ -1,0 +1,39 @@
+# Portainer: Stacks > Add stack > Web editor. Diesen Text einfügen.
+# Vorher ersetzen:  NETZWERK_VON_N8N  und  N8N_CONTAINERNAME  (siehe Anleitung Schritt 3)
+# Werte mit ${...} kommen aus geheim.env ("Load variables from .env file").
+services:
+  produktionsassistent:
+    image: produktionsassistent:latest
+    container_name: produktionsassistent
+    restart: unless-stopped
+    environment:
+      # Erstes Admin-Konto (nur beim allerersten Start ausgewertet). Weitere Konten im Reiter "Team".
+      DASHBOARD_USER: ${DASHBOARD_USER}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD}
+      # Teambetrieb: Anmeldung gilt 12 Stunden ab letzter Aktivität.
+      SESSION_HOURS: ${SESSION_HOURS:-12}
+      # Läuft ein Reverse Proxy mit HTTPS davor (Caddy, Nginx Proxy Manager, Traefik): beide auf 1 setzen.
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+      INGEST_TOKEN: ${INGEST_TOKEN}
+      N8N_WEBHOOK_URL: http://N8N_CONTAINERNAME:5678/webhook/produktionsassistent
+      N8N_WEBHOOK_TOKEN: ${N8N_WEBHOOK_TOKEN}
+      APP_INTERNAL_URL: http://produktionsassistent:3080
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DAILY_BUDGET_USD: ${DAILY_BUDGET_USD:-1}
+    volumes:
+      - produktionsassistent-daten:/app/data
+    ports:
+      - "3080:3080"   # Zugriff im Browser: http://SERVER:3080 (nur mit Passwort). Ohne diese Zeile nur intern für n8n erreichbar.
+    networks:
+      - n8n-netz
+
+networks:
+  n8n-netz:
+    external: true
+    name: NETZWERK_VON_N8N
+
+volumes:
+  produktionsassistent-daten:

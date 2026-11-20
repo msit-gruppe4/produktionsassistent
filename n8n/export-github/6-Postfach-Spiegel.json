@@ -1,0 +1,215 @@
+{
+  "name": "Produktionsassistent 6: Postfach-Spiegel",
+  "nodes": [
+    {
+      "name": "Alle 10 Minuten",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Einstellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1457618e-7909-4867-9a2c-58131cc55e74",
+              "name": "adresse_freigabe",
+              "value": "DEINE-ADRESSE+freigabe@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "223d98fb-500f-4011-9a6d-a2bd3c3205bd",
+              "name": "adresse_alarm",
+              "value": "DEINE-ADRESSE+alarm@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "2075c168-a19f-4dc0-adbb-2f01dfabbb37",
+              "name": "adresse_briefing",
+              "value": "DEINE-ADRESSE+briefing@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "1880d412-e214-4602-bb89-db46fb69183e",
+              "name": "assistent_url",
+              "value": "http://produktionsassistent:3080",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "name": "Mails an Plus-Adressen holen",
+      "webhookId": "de4c8667-38d5-411a-9ede-7bde7f17c531",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        320,
+        100
+      ],
+      "parameters": {
+        "operation": "getAll",
+        "limit": 30,
+        "simple": false,
+        "filters": {
+          "q": "={{ '{to:' + $json.adresse_freigabe + ' to:' + $json.adresse_alarm + ' to:' + $json.adresse_briefing + '} newer_than:3d' }}"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail Produktionsassistent"
+        }
+      }
+    },
+    {
+      "name": "An Assistent übergeben",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        620,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Einstellungen').item.json.assistent_url }}/api/postfach/spiegel",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ id: $json.id, from: $json.from?.text || $json.from, to: $json.to?.text || $json.to, subject: $json.subject, text: $json.text, date: $json.date }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Produktionsassistent API (X-Api-Key)"
+        }
+      }
+    },
+    {
+      "name": "0 Überblick",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -380
+      ],
+      "parameters": {
+        "content": "## Produktionsassistent 6: Postfach-Spiegel\nZeigt im Postfach des ERP, was n8n verschickt hat (Freigaben, Alarme, Briefings). So braucht im Team niemand Zugang zum Google-Postfach.\n\n**Datenschutz:** Gmail-Suche nur nach den Plus-Adressen, der Assistent prüft es noch einmal und verwirft alles andere. Links (z. B. Approve) werden entfernt: Freigeben nur im Cockpit mit Rechteprüfung.",
+        "width": 1000,
+        "height": 220,
+        "color": 7
+      }
+    },
+    {
+      "name": "1 Auslöser",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -140
+      ],
+      "parameters": {
+        "content": "## 1 Auslöser und Einstellungen\nAlle 10 Minuten. Adressen und Adresse des Assistenten stehen im Node **Einstellungen**.",
+        "width": 300,
+        "height": 480,
+        "color": 5
+      }
+    },
+    {
+      "name": "2 Gmail",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        -140
+      ],
+      "parameters": {
+        "content": "## 2 Gmail\nNur Mails **an** +freigabe, +alarm, +briefing der letzten 3 Tage.",
+        "width": 300,
+        "height": 480,
+        "color": 4
+      }
+    },
+    {
+      "name": "3 Übergabe",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        540,
+        -140
+      ],
+      "parameters": {
+        "content": "## 3 Übergabe\nJede Mail einzeln an den Assistenten. Doppelte erkennt er an der Gmail-ID.",
+        "width": 320,
+        "height": 480,
+        "color": 6
+      }
+    }
+  ],
+  "connections": {
+    "Alle 10 Minuten": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einstellungen": {
+      "main": [
+        [
+          {
+            "node": "Mails an Plus-Adressen holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mails an Plus-Adressen holen": {
+      "main": [
+        [
+          {
+            "node": "An Assistent übergeben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timeSavedPerExecution": 1
+  }
+}

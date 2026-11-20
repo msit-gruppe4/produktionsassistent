@@ -1,0 +1,11 @@
+# Kopieren und umbenennen in ".env" (gleicher Ordner), dann ausfüllen. Diese Datei nie weitergeben oder hochladen.
+# Anmeldung am Produktionsassistenten (http://localhost:3080)
+DASHBOARD_USER=team
+DASHBOARD_PASSWORD=hier-ein-eigenes-passwort
+# Zwei beliebige lange Zufallstexte (z. B. 30 Zeichen). Dieselben Werte trägst du in n8n bei den Header-Credentials ein.
+INGEST_TOKEN=hier-zufallstext-1
+N8N_WEBHOOK_TOKEN=hier-zufallstext-2
+# Optional: eigener kostenloser Gemini-Schlüssel (https://aistudio.google.com/apikey). Leer = Assistent ohne KI (Regeln).
+GEMINI_API_KEY=
+# Optional, nur mit Gmail: eigene Adresse mit +produktion, z. B. vorname.name+produktion@gmail.com
+REPLY_ADDRESS=

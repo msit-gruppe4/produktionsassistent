@@ -1,0 +1,55 @@
+# OPTIONAL: Variante mit eigener Internetadresse und HTTPS (empfohlen, sobald Kolleginnen und Kollegen
+# von außerhalb des Firmennetzes zugreifen). Voraussetzungen:
+#   1. Eine (Sub-)Domain, z. B. produktion.deine-domain.de, zeigt per DNS-A-Eintrag auf die Server-IP.
+#   2. Die Ports 80 und 443 sind auf dem Server frei (läuft schon Nginx Proxy Manager oder Traefik für n8n?
+#      Dann NICHT diese Datei nehmen, sondern dort einen Proxy-Host auf produktionsassistent:3080 anlegen,
+#      siehe docs/08-Teambetrieb.md).
+# Caddy holt das Zertifikat von Let's Encrypt automatisch und verlängert es selbst.
+# Vorher ersetzen: NETZWERK_VON_N8N und N8N_CONTAINERNAME (wie in stack.yml).
+# Zusätzlich in den Environment variables: APP_DOMAIN=produktion.deine-domain.de
+services:
+  produktionsassistent:
+    image: produktionsassistent:latest
+    container_name: produktionsassistent
+    restart: unless-stopped
+    environment:
+      DASHBOARD_USER: ${DASHBOARD_USER}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD}
+      SESSION_HOURS: ${SESSION_HOURS:-12}
+      TRUST_PROXY: "1"
+      COOKIE_SECURE: "1"
+      INGEST_TOKEN: ${INGEST_TOKEN}
+      N8N_WEBHOOK_URL: http://N8N_CONTAINERNAME:5678/webhook/produktionsassistent
+      N8N_WEBHOOK_TOKEN: ${N8N_WEBHOOK_TOKEN}
+      APP_INTERNAL_URL: http://produktionsassistent:3080
+      APP_PUBLIC_URL: https://${APP_DOMAIN}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DAILY_BUDGET_USD: ${DAILY_BUDGET_USD:-1}
+    volumes:
+      - produktionsassistent-daten:/app/data
+    # Kein "ports": der Assistent ist nur noch über Caddy (HTTPS) und intern für n8n erreichbar.
+    networks:
+      - n8n-netz
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: produktionsassistent-https
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${APP_DOMAIN} --to produktionsassistent:3080
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-daten:/data
+    networks:
+      - n8n-netz
+
+networks:
+  n8n-netz:
+    external: true
+    name: NETZWERK_VON_N8N
+
+volumes:
+  produktionsassistent-daten:
+  caddy-daten:

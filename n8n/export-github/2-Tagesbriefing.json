@@ -1,0 +1,214 @@
+{
+  "name": "Produktionsassistent 2: Tagesbriefing",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 6 * * 1-5"
+            }
+          ]
+        }
+      },
+      "name": "Mo bis Fr 6:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Einstellungen').item.json.assistent_url }}/api/briefing",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "name": "Briefing holen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        320,
+        128
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Produktionsassistent API (X-Api-Key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Einstellungen').item.json.adresse_briefing }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Briefing senden",
+      "webhookId": "c2a4caa7-9fc3-4a7c-9006-a01c6e91564f",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        640,
+        128
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail Produktionsassistent"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Produktionsassistent 2: Tagesbriefing\nMontag bis Freitag um 6:30 Uhr: Kennzahlen, wichtigste Aufgaben, offene Entscheidungen und Problemaufträge als Mail an **+briefing**.\n\n**Zeitersparnis:** 10 Minuten je Briefing (Annahme: morgendlicher Überblick aus Postfach, ERP und Planung entfällt), eingetragen unter Workflow-Einstellungen.\n\n**Merksatz:** Die wichtigsten Punkte kommen zum Menschen, nicht umgekehrt.",
+        "height": 220,
+        "width": 940,
+        "color": 7
+      },
+      "name": "0 Überblick",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -368
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1 Zeitplan\nSchedule Trigger: Mo bis Fr, 6:30 Uhr (Zeitzone Europe/Berlin).\n\n**Warum Zeitplan?** Das Briefing soll vor Schichtbeginn da sein, unabhängig davon, ob Mails eingehen.\n\n**Einstellungen** (darunter): Mailadressen und Adresse des Assistenten an einer Stelle. Beim Teilen nur dort ändern; alle anderen Nodes lesen die Werte von hier.",
+        "height": 624,
+        "width": 300,
+        "color": 5
+      },
+      "name": "1 Zeitplan",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2 Briefing holen\nHTTP Request (GET /api/briefing) mit X-Api-Key.\n\nDer Assistent liefert Betreff und fertigen Text aus aktuellen ERP- und Plandaten.\n\n**Keine KI-Kosten:** Das Briefing wird aus Daten erzeugt, nicht von einem Sprachmodell.",
+        "height": 628,
+        "width": 300,
+        "color": 6
+      },
+      "name": "2 Briefing holen",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3 Versand\nGmail an **+briefing**, als HTML.\n\nEin Gmail-Filter sortiert die Mail in das Label Produktionsassistent/Briefing.",
+        "height": 628,
+        "width": 300,
+        "color": 4
+      },
+      "name": "3 Versand",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        544,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de4e3ce7-cc4f-4e6f-92cc-a3ae1087785a",
+              "name": "adresse_alarm",
+              "value": "DEINE-ADRESSE+alarm@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "84363ff2-0ede-493c-b0b6-e0a559d2b3d6",
+              "name": "adresse_freigabe",
+              "value": "DEINE-ADRESSE+freigabe@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "3f7db551-e224-4cf5-8af6-68755824d14f",
+              "name": "adresse_briefing",
+              "value": "DEINE-ADRESSE+briefing@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "67421928-53c9-473e-8dbd-9435d51302ad",
+              "name": "assistent_url",
+              "value": "http://produktionsassistent:3080",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "name": "Einstellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Mo bis Fr 6:30": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Briefing holen": {
+      "main": [
+        [
+          {
+            "node": "Briefing senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einstellungen": {
+      "main": [
+        [
+          {
+            "node": "Briefing holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timeSavedPerExecution": 10
+  }
+}

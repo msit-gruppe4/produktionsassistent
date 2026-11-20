@@ -1,0 +1,151 @@
+{
+  "name": "Produktionsassistent 0: Fehlerbehandlung",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Fehler in einem Workflow",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Einstellungen').item.json.adresse_alarm }}",
+        "subject": "={{ 'Fehler in n8n: ' + $json.workflow.name }}",
+        "message": "={{ '<b>Workflow:</b> ' + $json.workflow.name + '<br><b>Fehler im Node:</b> ' + ($json.execution?.lastNodeExecuted || 'unbekannt') + '<br><b>Meldung:</b> ' + ($json.execution?.error?.message || $json.trigger?.error?.message || 'keine') + '<br><b>Zeit:</b> ' + $now.setZone('Europe/Berlin').toFormat('dd.MM.yyyy HH:mm') + ($json.execution?.url ? '<br><br><a href=\"' + $json.execution.url + '\">Ausführung in n8n öffnen</a>' : '') + '<p style=\"color:#667085\">Die Mail oder Freigabe ist nicht verloren: Gmail-Mails bleiben im Postfach, Vorschläge bleiben im Cockpit offen. Ursache prüfen und die Ausführung in n8n erneut starten.</p>' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Alarm an IT und Disposition",
+      "webhookId": "a880e2e9-947f-4a7b-b4bd-644c718339de",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        320,
+        48
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail Produktionsassistent"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Produktionsassistent 0: Fehlerbehandlung\nWird von n8n automatisch gestartet, wenn einer der Workflows 1 bis 3 mit einem Fehler abbricht (z. B. Gmail nicht erreichbar, Assistent antwortet nicht, Zugangsdaten abgelaufen).\n\nIn den Einstellungen der Workflows 1 bis 3 als **Error Workflow** eingetragen.\n\n**Merksatz:** Kein Fehler bleibt still. Ein Mensch erfährt sofort davon.",
+        "height": 220,
+        "width": 740,
+        "color": 7
+      },
+      "name": "0 Überblick",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -368
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1 Auslöser: Error Trigger\nn8n liefert Name des Workflows, den Node, in dem es scheiterte, die Fehlermeldung und den Link zur Ausführung.\n\n**Warum?** Fehler in Hintergrund-Workflows sieht sonst niemand.\n\n**Einstellungen** (darunter): Mailadressen und Adresse des Assistenten an einer Stelle. Beim Teilen nur dort ändern; alle anderen Nodes lesen die Werte von hier.",
+        "height": 656,
+        "width": 300,
+        "color": 5
+      },
+      "name": "1 Auslöser",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2 Alarm per Mail\nGmail an **+alarm** mit allen Angaben und Link zur Ausführung.\n\nZusätzlich gilt im Assistenten selbst: Fällt die KI aus, übernimmt ein Ausweichmodell, dann feste Regeln.",
+        "height": 340,
+        "width": 300,
+        "color": 3
+      },
+      "name": "2 Alarm",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "881541db-272b-434f-bb4a-2922053753ee",
+              "name": "adresse_alarm",
+              "value": "DEINE-ADRESSE+alarm@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "fbea9aaf-815a-4b5f-b6f6-45dcd95a7aed",
+              "name": "adresse_freigabe",
+              "value": "DEINE-ADRESSE+freigabe@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "5a478846-0ef3-4610-83a4-fc17257f51ee",
+              "name": "adresse_briefing",
+              "value": "DEINE-ADRESSE+briefing@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "5329a964-f20c-4c1d-9992-dbcc6d7a26fe",
+              "name": "assistent_url",
+              "value": "http://produktionsassistent:3080",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "name": "Einstellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        352
+      ]
+    }
+  ],
+  "connections": {
+    "Fehler in einem Workflow": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einstellungen": {
+      "main": [
+        [
+          {
+            "node": "Alarm an IT und Disposition",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

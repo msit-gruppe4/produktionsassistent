@@ -1,0 +1,175 @@
+{
+  "name": "Produktionsassistent 7: Mail als Kunde/Lieferant senden",
+  "nodes": [
+    {
+      "name": "Auftrag aus dem Assistenten",
+      "webhookId": "41682032-be9f-4378-b106-6eb84fd3fc3d",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "produktionsassistent-senden",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Produktionsassistent Webhook (X-Api-Key)"
+        }
+      }
+    },
+    {
+      "name": "Plus-Absender an +produktion?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c6e43cc7-921c-48ac-8d1e-9e9d7ba2cb3e",
+              "leftValue": "={{ /\\+[a-z0-9._-]+@/i.test($json.body.from || '') && /\\+produktion@/i.test($json.body.to || '') && !!$json.body.raw }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Über Gmail senden",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        600,
+        -60
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ raw: $json.body.raw }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail Produktionsassistent"
+        }
+      }
+    },
+    {
+      "name": "0 Überblick",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -420
+      ],
+      "parameters": {
+        "content": "## Produktionsassistent 7: Mail als Kunde oder Lieferant senden\nIm Postfach des ERP kann man Testfälle **aus Kundensicht** abschicken (z. B. als +autowerk). Die Mail läuft echt über Gmail, Workflow 1 holt sie wieder ab und der Assistent analysiert sie.\n\nDer Assistent baut die fertige Mail, n8n verschickt sie mit dem Gmail-Zugang. Im Team braucht niemand das Google-Passwort.",
+        "width": 980,
+        "height": 240,
+        "color": 7
+      }
+    },
+    {
+      "name": "1 Auslöser",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -160
+      ],
+      "parameters": {
+        "content": "## 1 Webhook\nGeschützt mit Header-Schlüssel (X-Api-Key). Nur der Assistent kennt ihn.",
+        "width": 300,
+        "height": 360,
+        "color": 5
+      }
+    },
+    {
+      "name": "2 Prüfung",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        -160
+      ],
+      "parameters": {
+        "content": "## 2 Zweite Prüfung\nAbsender muss eine Plus-Adresse sein, Empfänger das Eingangspostfach (+produktion). Sonst wird nichts verschickt.",
+        "width": 300,
+        "height": 360,
+        "color": 3
+      }
+    },
+    {
+      "name": "3 Senden",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        540,
+        -160
+      ],
+      "parameters": {
+        "content": "## 3 Gmail-API\nSchickt die fertige Mail (raw) über das Gmail-Konto des Projekts. Absender = Plus-Adresse (in Gmail unter \"Send mail as\" eingerichtet).",
+        "width": 320,
+        "height": 360,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "Auftrag aus dem Assistenten": {
+      "main": [
+        [
+          {
+            "node": "Plus-Absender an +produktion?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plus-Absender an +produktion?": {
+      "main": [
+        [
+          {
+            "node": "Über Gmail senden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timeSavedPerExecution": 2
+  }
+}

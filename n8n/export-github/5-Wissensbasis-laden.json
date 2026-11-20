@@ -1,0 +1,466 @@
+{
+  "name": "Produktionsassistent 5: Wissensbasis laden",
+  "nodes": [
+    {
+      "name": "Jeden Morgen 5:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 5,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Neu laden (Webhook)",
+      "webhookId": "4a4d6f60-99ab-485e-ba96-73eecf6056d1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "produktionsassistent-wissen",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Produktionsassistent API (X-Api-Key)"
+        }
+      }
+    },
+    {
+      "name": "Von Hand starten",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Einstellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5cc061c7-75c0-4818-83bc-ef866a73a0ef",
+              "name": "ordner_id",
+              "value": "ID-DEINES-DRIVE-ORDNERS",
+              "type": "string"
+            },
+            {
+              "id": "d28b7108-1691-4651-93da-5b6c91cc41fc",
+              "name": "sammlung",
+              "value": "produktionswissen",
+              "type": "string"
+            },
+            {
+              "id": "7fd2734a-ddbd-4946-82c7-15e17f632fe6",
+              "name": "qdrant_url",
+              "value": "http://qdrant:6333",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Alte Wissensbasis leeren",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        480,
+        200
+      ],
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ $('Einstellungen').first().json.qdrant_url }}/collections/{{ $('Einstellungen').first().json.sammlung }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "qdrantApi",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "qdrantApi": {
+          "name": "Qdrant Container"
+        }
+      }
+    },
+    {
+      "name": "Handbuch-Ordner lesen",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "alwaysOutputData": false,
+      "position": [
+        720,
+        200
+      ],
+      "parameters": {
+        "resource": "fileFolder",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "={{ $('Einstellungen').first().json.ordner_id }}",
+            "mode": "id"
+          },
+          "whatToSearch": "files"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "name": "Dokument laden",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        960,
+        200
+      ],
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "text/plain"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "name": "Text lesen",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        200
+      ],
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      }
+    },
+    {
+      "name": "In Qdrant speichern",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        1460,
+        200
+      ],
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "={{ $('Einstellungen').first().json.sammlung }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "qdrantApi": {
+          "name": "Qdrant Container"
+        }
+      }
+    },
+    {
+      "name": "Embeddings Gemini (Laden)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        420
+      ],
+      "parameters": {},
+      "credentials": {
+        "googlePalmApi": {
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "name": "Dokument-Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1560,
+        420
+      ],
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.data }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "quelle",
+                "value": "={{ $('Handbuch-Ordner lesen').item.json.name }}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Text-Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        620
+      ],
+      "parameters": {
+        "chunkSize": 800,
+        "chunkOverlap": 100,
+        "options": {}
+      }
+    },
+    {
+      "name": "0 Überblick",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ],
+      "parameters": {
+        "content": "## Produktionsassistent 5: Wissensbasis laden (RAG)\nLädt das **Firmenhandbuch** (7 Richtlinien als Google Docs im Drive-Ordner „Firmenhandbuch“) in die Vektordatenbank **Qdrant**. Der Assistent-Chat (Workflow 4) sucht dort vor jeder Antwort (RAG: erst nachschlagen, dann antworten, mit Quelle).\n\nÄndert die Fachabteilung eine Richtlinie in Drive, ist sie am nächsten Morgen im Assistenten. Sofort: Workflow von Hand starten oder Webhook aufrufen.",
+        "width": 1820,
+        "height": 250,
+        "color": 7
+      }
+    },
+    {
+      "name": "1 Auslöser",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -150
+      ],
+      "parameters": {
+        "content": "## 1 Auslöser\n- täglich 5:30\n- Webhook (mit Schlüssel, für die Oberfläche)\n- von Hand\n\n**Einstellungen:** Drive-Ordner, Name der Sammlung in Qdrant, Adresse von Qdrant. Beim Teilen nur hier ändern.",
+        "width": 260,
+        "height": 700,
+        "color": 5
+      }
+    },
+    {
+      "name": "2 Leeren",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        420,
+        -150
+      ],
+      "parameters": {
+        "content": "## 2 Leeren\nAlte Einträge löschen, damit nach einer Änderung keine veralteten Regeln übrig bleiben.",
+        "width": 200,
+        "height": 700,
+        "color": 4
+      }
+    },
+    {
+      "name": "3 Drive",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -150
+      ],
+      "parameters": {
+        "content": "## 3 Handbuch aus Google Drive\nAlle Dateien im Ordner auflisten, jedes Google Doc als Text herunterladen und auslesen.",
+        "width": 720,
+        "height": 700,
+        "color": 6
+      }
+    },
+    {
+      "name": "4 Qdrant",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        -150
+      ],
+      "parameters": {
+        "content": "## 4 In Abschnitte zerlegen und speichern\nText-Splitter: Abschnitte à 800 Zeichen (100 Überlappung). Gemini erzeugt je Abschnitt einen Vektor (Embedding), Qdrant speichert ihn mit der **Quelle** (Dateiname).",
+        "width": 400,
+        "height": 900,
+        "color": 3
+      }
+    }
+  ],
+  "connections": {
+    "Jeden Morgen 5:30": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Neu laden (Webhook)": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Von Hand starten": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einstellungen": {
+      "main": [
+        [
+          {
+            "node": "Alte Wissensbasis leeren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alte Wissensbasis leeren": {
+      "main": [
+        [
+          {
+            "node": "Handbuch-Ordner lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handbuch-Ordner lesen": {
+      "main": [
+        [
+          {
+            "node": "Dokument laden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dokument laden": {
+      "main": [
+        [
+          {
+            "node": "Text lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text lesen": {
+      "main": [
+        [
+          {
+            "node": "In Qdrant speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Gemini (Laden)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "In Qdrant speichern",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dokument-Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "In Qdrant speichern",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text-Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Dokument-Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timeSavedPerExecution": 5
+  }
+}

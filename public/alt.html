@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KI-Produktionsassistent (alte Oberfläche)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232457c5'/%3E%3Cpath d='M8 22V10l8 7 8-7v12' stroke='white' stroke-width='3' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">M</div>
+      <div>
+        <div class="brand-name">Musterwerk Metall GmbH</div>
+        <div class="brand-sub">KI-Produktionsassistent <span class="muted">(Demo, fiktive Daten)</span></div>
+      </div>
+    </div>
+    <!-- Hauptpunkte = Kernprozess (Mail, Entscheidung, Plan) und Wissensbasis; alles Weitere unter "Mehr" -->
+    <nav class="tabs" id="tabs">
+      <a href="#cockpit" data-tab="cockpit" data-ico="layout-dashboard">Cockpit</a>
+      <a href="#postfach" data-tab="postfach" data-ico="inbox">Postfach</a>
+      <a href="#planung" data-tab="planung" data-ico="calendar-range">Produktionsplan</a>
+      <a href="#assistent" data-tab="assistent" data-ico="bot">Assistent</a>
+      <a href="#projekt" data-tab="projekt" data-ico="presentation">Demo</a>
+      <div class="more" id="more">
+        <button class="more-btn" data-more-toggle aria-haspopup="true">Mehr ▾</button>
+        <div class="more-menu" id="more-menu">
+          <a href="#aufgaben" data-tab="aufgaben">Aufgaben<span>alle To-dos nach Priorität</span></a>
+          <a href="#erp" data-tab="erp">ERP-Simulator<span>Testumgebung: Stammdaten, Bestände, Szenario-Mails</span></a>
+          <a href="#monitoring" data-tab="monitoring">Monitoring<span>Kosten, Antwortzeit, Evaluation</span></a>
+          <a href="#protokoll" data-tab="protokoll">Protokoll<span>wer hat wann was entschieden</span></a>
+          <a href="#team" data-tab="team" class="admin-only">Team<span>Konten und Rollen</span></a>
+        </div>
+      </div>
+    </nav>
+    <div class="status" id="status"></div>
+    <div class="status" id="me" style="margin-left:0"></div>
+    <div class="usermenu" id="usermenu"></div>
+  </header>
+  <main id="view" class="view" aria-live="polite"></main>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="live" class="live-banner" role="status"><span id="live-text">Kollegen haben etwas geändert.</span><button class="small" data-live-reload>Aktualisieren</button></div>
+  <script src="vendor/icons.js"></script>
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

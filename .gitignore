@@ -1,0 +1,28 @@
+# Geheimnisse: nie ins Repo
+portainer/geheim.env
+*.env
+.env*
+# Laufzeitdaten und Abhängigkeiten
+node_modules/
+data/
+*.db
+*.db-*
+mail-eingang/
+# Pakete und Weitergabe
+teilen/
+*.tar
+*.tar.gz
+# alte, unbereinigte n8n-Dateien (für GitHub gilt n8n/export-github/)
+n8n/angelegt.json
+n8n/1-Mail-Eingang-Gmail.json
+n8n/2-Tagesbriefing.json
+n8n/3-Alarme-und-Freigaben.json
+n8n/build-workflows.js
+# persönliche Einrichtungsanleitung (eigene Konten)
+ANLEITUNG-Server-n8n-Gmail.html
+# private Suchbegriffe für n8n/geheimnis-check.py
+n8n/privat-begriffe.txt
+# Server-spezifische Dateien (Hostnamen, Netzwerk, Admin-Anfrage): nicht weitergeben
+portainer/stack-andy.yml
+portainer/stack-andy-https.yml
+portainer/Anfrage-Admin-HTTPS.md

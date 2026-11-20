@@ -1,0 +1,13 @@
+node_modules
+data
+mail-eingang
+test
+eval/ergebnisse
+docs
+n8n
+portainer
+*.tar
+*.tar.gz
+.env
+teilen
+Produktionsassistent-lokale-Testumgebung

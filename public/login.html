@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anmelden · KI-Produktionsassistent</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23066fd1'/%3E%3Cpath d='M8 22V10l8 7 8-7v12' stroke='white' stroke-width='3' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Anmeldeseite im Stil der Oberfläche (dunkle Markenfläche links, Formular rechts) */
+    body.login2 { margin: 0; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: #f6f8fb; }
+    .l-brand { background: #1b2434; color: #c7cfdb; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; }
+    .l-logo { display: flex; gap: 12px; align-items: center; color: #fff; }
+    .l-logo .m { width: 44px; height: 44px; border-radius: 10px; background: #066fd1; display: grid; place-items: center; font-weight: 800; font-size: 20px; }
+    .l-logo b { display: block; font-size: 17px; } .l-logo span { font-size: 13px; color: #9aa6b8; }
+    .l-claim { max-width: 440px; }
+    .l-claim h1 { color: #fff; font-size: 30px; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 14px; }
+    .l-claim p { margin: 0 0 8px; line-height: 1.55; }
+    .l-steps { display: grid; gap: 10px; margin-top: 22px; }
+    .l-steps div { display: flex; gap: 10px; align-items: center; }
+    .l-steps i { width: 26px; height: 26px; border-radius: 7px; background: rgba(255, 255, 255, .08); display: grid; place-items: center; font-style: normal; font-weight: 700; color: #fff; font-size: 13px; }
+    .l-foot { font-size: 12px; color: #7f8ba0; }
+    .l-form { display: grid; place-items: center; padding: 32px; }
+    .l-card { width: 100%; max-width: 380px; background: #fff; border: 1px solid #dce1e7; border-radius: 10px; padding: 32px; box-shadow: rgba(24, 36, 51, .04) 0 2px 4px; }
+    .l-card h2 { margin: 0 0 4px; font-size: 22px; } .l-card .sub { color: #667382; margin: 0 0 20px; font-size: 14px; }
+    .l-card label { display: block; font-weight: 600; font-size: 13px; margin: 14px 0 6px; }
+    .l-card input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #dce1e7; border-radius: 6px; font-size: 15px; }
+    .l-card input:focus { outline: 2px solid rgba(6, 111, 209, .35); border-color: #066fd1; }
+    .l-card button { width: 100%; margin-top: 20px; padding: 11px; font-size: 15px; background: #066fd1; border-color: #066fd1; color: #fff; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .l-card .note { color: #667382; font-size: 12.5px; margin-top: 18px; line-height: 1.5; }
+    @media (max-width: 860px) { body.login2 { grid-template-columns: 1fr; } .l-brand { padding: 28px; } .l-claim h1 { font-size: 22px; } .l-steps, .l-foot { display: none; } }
+  </style>
+</head>
+<body class="login2">
+  <aside class="l-brand">
+    <div class="l-logo"><div class="m" aria-hidden="true">M</div><div><b>Musterwerk Metall GmbH</b><span>KI-Produktionsassistent</span></div></div>
+    <div class="l-claim">
+      <h1>Die KI liest und schlägt vor. Ein Mensch entscheidet.</h1>
+      <p>Mails von Lieferanten, Kunden und Instandhaltung werden automatisch ausgewertet, der Produktionsplan neu gerechnet und Entscheidungen vorbereitet.</p>
+      <div class="l-steps">
+        <div><i>1</i> Mail kommt an, n8n bringt sie zum Assistenten</div>
+        <div><i>2</i> KI analysiert, fester Code prüft und plant neu</div>
+        <div><i>3</i> Du entscheidest im Cockpit oder per Freigabe-Mail</div>
+      </div>
+    </div>
+    <div class="l-foot">Capstone-Projekt MSIT · Demo mit fiktiven Daten</div>
+  </aside>
+  <main class="l-form">
+    <div class="l-card">
+      <h2>Anmelden</h2>
+      <p class="sub">Mit deinem Konto für den Produktionsassistenten.</p>
+      <form id="login-form" autocomplete="on">
+        <label for="u">Benutzername</label>
+        <input id="u" name="username" autocomplete="username" autocapitalize="none" required autofocus>
+        <label for="p">Passwort</label>
+        <input id="p" name="password" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit" id="login-btn">Anmelden</button>
+        <div id="login-msg" class="login-msg" role="alert"></div>
+      </form>
+      <p class="note">Kein Konto? Bitte bei der Administration melden. Die Anmeldung gilt 12 Stunden ab der letzten Aktivität.</p>
+    </div>
+  </main>
+  <script src="login.js"></script>
+</body>
+</html>

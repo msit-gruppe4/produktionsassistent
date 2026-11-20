@@ -1,0 +1,296 @@
+{
+  "name": "Produktionsassistent 1: Mail-Eingang (Gmail)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "to:DEINE-ADRESSE+produktion@gmail.com"
+        },
+        "options": {}
+      },
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        272
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail Produktionsassistent"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Einstellungen').item.json.assistent_url }}/api/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Source",
+              "value": "Gmail (n8n)"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: $json.from?.text || $json.from, to: $json.to?.text || $json.to, subject: $json.subject, date: $json.date, message_id: $json.messageId || $json.id, body: $json.text || $json.textAsHtml || $json.html || $json.snippet || '' }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 300000
+        }
+      },
+      "name": "An Assistent übergeben",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        304,
+        368
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Produktionsassistent API (X-Api-Key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "42d41aa0-1793-4007-a559-d3051fa1d5a4",
+              "leftValue": "={{ !!$json.analysis }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Analyse ok?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        624,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Einstellungen').item.json.adresse_alarm }}",
+        "subject": "=Produktionsassistent: Mail konnte nicht verarbeitet werden",
+        "message": "=Die Mail \"{{ $('Gmail Trigger').item.json.subject }}\" wurde nicht analysiert.<br>Antwort: {{ JSON.stringify($json) }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Fehler melden",
+      "webhookId": "898e8661-5ea1-4d89-8ca8-7d9ac9118d1a",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        944,
+        448
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail Produktionsassistent"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Produktionsassistent 1: Mail-Eingang\nHolt neue Mails an **…+produktion@…** (siehe Einstellungen) ab und übergibt sie dem KI-Produktionsassistenten. Dort passieren Analyse (KI), Vertrauensprüfung, ERP-Abgleich und Neuplanung.\n\n**Zeitersparnis:** 1 Minute je Mail (Annahme aus der Kosten-Nutzen-Rechnung, im Pilot zu messen), eingetragen unter Workflow-Einstellungen, ausgewertet in n8n Insights.\n\n**Merksatz:** n8n holt und liefert, der Assistent denkt und prüft, ein Mensch entscheidet.",
+        "height": 240,
+        "width": 1260,
+        "color": 7
+      },
+      "name": "0 Überblick",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -384
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1 Auslöser: Gmail Trigger\nPrüft jede Minute das Postfach.\n\nFilter `to:…+produktion@…`: Nur Mails an diese Plus-Adresse werden verarbeitet, alle anderen Mails bleiben unberührt.\n\n**Warum kein Webhook?** Gmail meldet sich nicht von selbst, daher Abfrage im Minutentakt.\n\n**Einstellungen** (darunter): Mailadressen und Adresse des Assistenten an einer Stelle. Beim Teilen nur dort ändern; alle anderen Nodes lesen die Werte von hier. Ausnahme: den Filter im Gmail Trigger selbst anpassen (ein Trigger kann noch keine Werte lesen).",
+        "height": 752,
+        "width": 300,
+        "color": 5
+      },
+      "name": "1 Auslöser",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2 Übergabe an den Assistenten\nHTTP Request (POST /api/emails) mit Absender, Betreff, Datum und Text.\n\nGesichert mit **X-Api-Key**. Zeitlimit 5 Minuten, weil die KI-Analyse bei Überlastung länger dauern kann.\n\n**Warum kein AI-Node hier?** Die KI darf nur lesen. Prüfung und ERP-Änderung macht fester Code im Assistenten.",
+        "height": 748,
+        "width": 284,
+        "color": 6
+      },
+      "name": "2 Übergabe",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3 Ergebnis prüfen\nIF: Liegt eine Analyse vor?\n\n**Ja:** fertig. Ergebnis steht im Postfach des Assistenten, mit Ablauf in sechs Schritten.\n\n**Nein:** Fehlerweg (Schritt 4).",
+        "height": 748,
+        "width": 284,
+        "color": 4
+      },
+      "name": "3 Prüfung",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        544,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4 Fehlerweg\nGmail an **+alarm**: Mail konnte nicht verarbeitet werden, mit Antwort des Assistenten.\n\n**Merksatz:** Kein Fehler bleibt still. Die Mail bleibt in Gmail, sie lässt sich jederzeit erneut einspielen.",
+        "height": 748,
+        "width": 268,
+        "color": 3
+      },
+      "name": "4 Fehlerweg",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        864,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "93ed3b4b-6909-4701-aca8-3e4064815abe",
+              "name": "adresse_alarm",
+              "value": "DEINE-ADRESSE+alarm@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "10b1ed70-90f3-4044-bad5-9ddda916cdb0",
+              "name": "adresse_freigabe",
+              "value": "DEINE-ADRESSE+freigabe@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "9ddb0ec0-e5df-40ae-b6d0-9e2688d0dd11",
+              "name": "adresse_briefing",
+              "value": "DEINE-ADRESSE+briefing@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "46c0ef4b-fa3d-46b5-bc7f-e8ace2053941",
+              "name": "assistent_url",
+              "value": "http://produktionsassistent:3080",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "name": "Einstellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -16,
+        464
+      ]
+    }
+  ],
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "An Assistent übergeben": {
+      "main": [
+        [
+          {
+            "node": "Analyse ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyse ok?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Fehler melden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einstellungen": {
+      "main": [
+        [
+          {
+            "node": "An Assistent übergeben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timeSavedPerExecution": 1
+  }
+}

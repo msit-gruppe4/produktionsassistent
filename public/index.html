@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KI-Produktionsassistent</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23206bc4'/%3E%3Cpath d='M8 22V10l8 7 8-7v12' stroke='white' stroke-width='3' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <!-- Entwurf mit Tabler (MIT), alle Bibliotheken lokal in vendor/, kein CDN -->
+  <link rel="stylesheet" href="vendor/tabler/tabler.min.css">
+  <link rel="stylesheet" href="vendor/frappe/frappe-gantt.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tabler-app.css">
+</head>
+<body data-ui="tabler">
+  <div class="page">
+    <aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
+      <div class="container-fluid">
+        <div class="side-brand">
+          <div class="side-logo" aria-hidden="true">M</div>
+          <div><div class="side-name">Musterwerk Metall</div><div class="side-sub">KI-Produktionsassistent</div></div>
+        </div>
+        <div class="navbar-collapse show" id="sidebar-menu">
+          <ul class="navbar-nav pt-lg-2" id="tabs">
+            <li class="nav-label">Tagesgeschäft</li>
+            <li class="nav-item"><a class="nav-link" href="#cockpit" data-tab="cockpit" data-ico="layout-dashboard"><span class="nav-link-title">Cockpit</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="#postfach" data-tab="postfach" data-ico="inbox"><span class="nav-link-title">Postfach</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="#planung" data-tab="planung" data-ico="chart-gantt"><span class="nav-link-title">Produktionsplan</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="#assistent" data-tab="assistent" data-ico="bot"><span class="nav-link-title">Assistent</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="#aufgaben" data-tab="aufgaben" data-ico="clipboard-list"><span class="nav-link-title">Aufgaben</span></a></li>
+            <li class="nav-label">Vorführung und Betrieb</li>
+            <li class="nav-item"><a class="nav-link" href="#projekt" data-tab="projekt" data-ico="presentation"><span class="nav-link-title">Demo-Drehbuch</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="#erp" data-tab="erp" data-ico="database"><span class="nav-link-title">ERP-Simulator</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="#monitoring" data-tab="monitoring" data-ico="activity"><span class="nav-link-title">Monitoring</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="#protokoll" data-tab="protokoll" data-ico="history"><span class="nav-link-title">Protokoll</span></a></li>
+            <li class="nav-item admin-only"><a class="nav-link" href="#team" data-tab="team" data-ico="user-cog"><span class="nav-link-title">Team</span></a></li>
+          </ul>
+          <div class="side-foot">
+            <div class="side-status" id="status"></div>
+            <div class="side-status" id="me"></div>
+            <div class="usermenu" id="usermenu"></div>
+            <div class="side-note">Demo mit fiktiven Daten</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div class="page-wrapper">
+      <main id="view" class="view" aria-live="polite"></main>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="live" class="live-banner" role="status"><span id="live-text">Kollegen haben etwas geändert.</span><button class="small" data-live-reload>Aktualisieren</button></div>
+  <script src="vendor/icons.js"></script>
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="vendor/frappe/frappe-gantt.umd.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
