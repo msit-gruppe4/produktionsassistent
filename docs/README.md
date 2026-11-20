@@ -2,6 +2,10 @@
 
 Alle Dokumente des Projekts, geordnet nach Zweck. Die Gliederung der IHK-Projektarbeit steht in der [README im Hauptordner](../README.md#ihk-projektarbeit).
 
+## Projektarbeit (IHK)
+
+[projektarbeit/](projektarbeit/README.md): Bericht in sechs Kapiteln nach der IHK-Vorlage, mit Projektdaten, Schreibregeln und finaler Prüfliste.
+
 ## Zum Einstieg
 
 | Dokument | Inhalt |

@@ -86,16 +86,16 @@ Wichtigster Fehlermodus: Der KI-Anbieter ist überlastet oder das Kontingent ers
 
 ## IHK-Projektarbeit
 
-Die Projektarbeit folgt den sechs Kapiteln der IHK-Vorlage „KI-Einsatz-Planung“.
+Die Projektarbeit folgt den sechs Kapiteln der IHK-Vorlage „KI-Einsatz-Planung“. Der Bericht entsteht in [`docs/projektarbeit/`](docs/projektarbeit/), ein Kapitel je Datei, mit Projektdaten, Schreibregeln und der finalen Prüfliste.
 
 | Kapitel | Inhalt | Stand | Material im Repo |
 |---|---|---|---|
-| 1 | Ist- und Soll-Situation | in Arbeit | [01-Automation-Brief](docs/01-Automation-Brief.md), [Scope](docs/sprint1/1-Scope.md), [Erfolgskriterien](docs/sprint1/2-Erfolgskriterien.md) |
-| 2 | Analyse möglicher KI-Einsatzbereiche | in Arbeit | [Komplexitätsübersicht](docs/sprint1/3-Komplexitaetsuebersicht.md), [Umsetzungsweg](docs/sprint1/4-Umsetzungsweg.md) |
-| 3 | Tool-Vergleich | in Arbeit | [02-Architekturentscheidung](docs/02-Architekturentscheidung.md) |
-| 4 | Tool-Auswahl und Einsatzplanung | in Arbeit | [Architektur](docs/sprint1/5-Architektur.md), [03-Sicherheitskonzept](docs/03-Sicherheitskonzept.md), [06-Runbook](docs/06-Runbook.md), [08-Teambetrieb](docs/08-Teambetrieb.md) |
-| 5 | Erfolgskontrolle | in Arbeit | [07-Test-Evaluation-Freigabe](docs/07-Test-Evaluation-Freigabe.md), [05-Kosten-und-Nutzen](docs/05-Kosten-und-Nutzen.md), [Evaluationsberichte](eval/ergebnisse/) |
-| 6 | Projektabschluss und Ausblick | offen | [04-Governance-EU-AI-Act-DSGVO](docs/04-Governance-EU-AI-Act-DSGVO.md), [Status](docs/Status-2026-11-18.md) |
+| [1](docs/projektarbeit/kapitel-1-ist-und-soll.md) | Ist- und Soll-Situation | Gerüst | [01-Automation-Brief](docs/01-Automation-Brief.md), [Scope](docs/sprint1/1-Scope.md), [Erfolgskriterien](docs/sprint1/2-Erfolgskriterien.md) |
+| [2](docs/projektarbeit/kapitel-2-ki-einsatzbereiche.md) | Analyse möglicher KI-Einsatzbereiche | Gerüst | [Komplexitätsübersicht](docs/sprint1/3-Komplexitaetsuebersicht.md), [Umsetzungsweg](docs/sprint1/4-Umsetzungsweg.md) |
+| [3](docs/projektarbeit/kapitel-3-tool-vergleich.md) | Tool-Vergleich | Gerüst | [02-Architekturentscheidung](docs/02-Architekturentscheidung.md) |
+| [4](docs/projektarbeit/kapitel-4-tool-auswahl-und-einsatzplanung.md) | Tool-Auswahl und Einsatzplanung | Gerüst | [Architektur](docs/sprint1/5-Architektur.md), [03-Sicherheitskonzept](docs/03-Sicherheitskonzept.md), [06-Runbook](docs/06-Runbook.md), [08-Teambetrieb](docs/08-Teambetrieb.md) |
+| [5](docs/projektarbeit/kapitel-5-erfolgskontrolle.md) | Erfolgskontrolle | Gerüst | [07-Test-Evaluation-Freigabe](docs/07-Test-Evaluation-Freigabe.md), [05-Kosten-und-Nutzen](docs/05-Kosten-und-Nutzen.md), [Evaluationsberichte](eval/ergebnisse/) |
+| [6](docs/projektarbeit/kapitel-6-reflexion.md) | Reflexion | Gerüst | [04-Governance-EU-AI-Act-DSGVO](docs/04-Governance-EU-AI-Act-DSGVO.md), [Status](docs/Status-2026-11-18.md) |
 
 Wer wann was beigetragen hat: [docs/Beitragslog.md](docs/Beitragslog.md). Alle Dokumente im Überblick: [docs/README.md](docs/README.md).
 
