@@ -5,7 +5,7 @@ Kurz und für alle ohne Git-Vorkenntnisse. Wer Fragen hat, meldet sich bei Henry
 ## Einrichten (einmalig)
 
 1. [GitHub Desktop](https://desktop.github.com) installieren und mit dem eigenen GitHub-Konto anmelden.
-2. *File → Clone repository* → `msit-gruppe4/produktionsassistent` → Ordner auf dem eigenen Rechner wählen.
+2. *File → Clone repository* → `msit-gruppe4/produktionsassistent` → Ordner auf dem eigenen Rechner wählen. **Nicht** in einen Cloud-Ordner (iCloud „Dokumente“, OneDrive, Dropbox): Die Synchronisation lagert Dateien aus und legt Kopien wie „Datei 2“ an, das beschädigt Git. Gut ist zum Beispiel `C:\Projekte` oder ein eigener Ordner im Benutzerordner.
 3. Ab jetzt nur noch in diesem Ordner arbeiten. Eigene Zugangsdaten gehören in eine `.env`-Datei im selben Ordner, die nie hochgeladen wird.
 
 ## Jeden Tag
