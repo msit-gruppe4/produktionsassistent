@@ -27,9 +27,9 @@ Acht Workflows, bereinigt für die Weitergabe: keine Schlüssel, keine IDs, kein
    | `Google Drive account` | Google Drive OAuth2 API | Konto mit dem Handbuch-Ordner |
 
    Die Workflows enthalten nur diese Namen. Gibt es beim Import ein Credential mit passendem Namen und Typ, ordnet n8n es in der Regel selbst zu. Nodes, bei denen das nicht klappt, sind rot markiert: Node öffnen und das Credential auswählen.
-2. **Workflows importieren:** Workflows → Import from File, die vier Dateien nacheinander.
+2. **Workflows importieren:** Workflows → Import from File, die acht Dateien nacheinander.
 3. **Einstellungen ausfüllen:** Jeder Workflow hat direkt nach dem Auslöser einen Node **Einstellungen** mit `adresse_alarm`, `adresse_freigabe`, `adresse_briefing` und `assistent_url`. Dort `DEINE-ADRESSE` durch die eigene Gmail-Adresse ersetzen (Plus-Adressen wie `+alarm` funktionieren in Gmail ohne Einrichtung). Alle anderen Nodes lesen die Werte von dort. In Workflow 5 zusätzlich `ordner_id` (ID eures Drive-Ordners mit dem Handbuch). Einzige Ausnahme: der Filter im Gmail Trigger von Workflow 1 (`to:DEINE-ADRESSE+produktion@gmail.com`), weil ein Trigger noch keine Werte lesen kann.
-4. **Fehlerbehandlung eintragen:** In Workflow 1 bis 5 unter Settings → Error Workflow „Produktionsassistent 0: Fehlerbehandlung“ wählen. Workflow 0 vorher aktivieren.
+4. **Fehlerbehandlung eintragen:** In Workflow 1 bis 7 unter Settings → Error Workflow „Produktionsassistent 0: Fehlerbehandlung“ wählen. Workflow 0 vorher aktivieren.
 5. **Adresse des Assistenten:** `assistent_url` steht auf `http://produktionsassistent:3080` (Containername im selben Docker-Netz). Läuft der Assistent woanders, nur diesen Wert ändern.
 6. Workflows aktivieren.
 

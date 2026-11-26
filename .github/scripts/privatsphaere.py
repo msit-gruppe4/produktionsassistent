@@ -6,11 +6,16 @@ Rot wird:
 - lokale Benutzerpfade (/Users/name, C:\\Users\\name, /home/name)
 - Mailadressen, die weder Testadressen (example.com, .example, .test ...) noch
   bekannte Platzhalter sind (Liste unten). Neue Platzhalter hier ergänzen.
+- die Adresse des Projektservers (nur als Hash hinterlegt, steht also nicht im Klartext hier)
+Word-, Excel- und PowerPoint-Dateien werden entpackt und mitgeprüft.
 Ausgabe nur Datei und Art des Fundes, nie der Wert selbst.
 """
+import hashlib
+import io
 import re
 import subprocess
 import sys
+import zipfile
 
 VERBOTEN = re.compile(r"(^|/)(\.env(\..*)?|geheim\.env)$|\.(db|sqlite|sqlite3|pem|key|p12|pfx)$", re.I)
 ERLAUBT_ENV = re.compile(r"\.env\.example$", re.I)
@@ -20,6 +25,30 @@ TESTDOMAIN = re.compile(r"@([\w.-]+\.)?(example\.(com|org|net)|[\w-]+\.(example|
 # Platzhalter in Anleitungen und n8n-Workflows (lokaler Teil vor dem +)
 PLATZHALTER = ("deine-adresse", "projekt.test", "vorname.name", "name", "fremd", "noreply")
 SONST_ERLAUBT = re.compile(r"(users\.noreply\.github\.com|anthropic\.com)$", re.I)
+
+OFFICE = re.compile(r"\.(docx|xlsx|pptx)$", re.I)
+DOMAIN = re.compile(r"(?:[a-z0-9-]+\.)+[a-z]{2,}", re.I)
+SERVER_HASHES = {"7b88a55920e84fbab148bde4e8c81c57b728bc4250cbcc0a01a1b9d761590fe2"}
+
+
+def server_adresse(text):
+    for treffer in set(DOMAIN.findall(text.lower())):
+        basis = ".".join(treffer.split(".")[-2:])
+        if hashlib.sha256(basis.encode()).hexdigest() in SERVER_HASHES:
+            return True
+    return False
+
+
+def office_text(roh):
+    teile = []
+    with zipfile.ZipFile(io.BytesIO(roh)) as z:
+        for name in z.namelist():
+            if name.endswith((".xml", ".rels")):
+                xml = z.read(name).decode("utf-8", errors="ignore")
+                # Sichtbarer Text ohne Auszeichnung, dazu Link-Ziele
+                teile.append(re.sub(r"<[^>]+>", "", xml))
+                teile.extend(re.findall(r'Target="([^"]*)"', xml))
+    return "\n".join(teile)
 
 
 def mail_erlaubt(adresse):
@@ -44,9 +73,18 @@ def main():
                 roh = f.read()
         except OSError:
             continue
-        if b"\0" in roh[:4096]:
+        if OFFICE.search(datei):
+            try:
+                text = office_text(roh)
+            except zipfile.BadZipFile:
+                funde.append(f"{datei}: Office-Datei nicht lesbar")
+                continue
+        elif b"\0" in roh[:4096]:
             continue  # Binärdatei
-        text = roh.decode("utf-8", errors="ignore")
+        else:
+            text = roh.decode("utf-8", errors="ignore")
+        if server_adresse(text):
+            funde.append(f"{datei}: Adresse des Projektservers")
         if PFAD.search(text):
             funde.append(f"{datei}: lokaler Benutzerpfad")
         for treffer in MAIL.finditer(text):

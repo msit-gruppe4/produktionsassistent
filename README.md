@@ -15,7 +15,7 @@ Ein Assistent für die Disposition eines Automobilzulieferers. Er liest eingehen
 
 ![Cockpit des Produktionsassistenten: offene Entscheidungen, gefährdete Aufträge, Auslastung und Prioritätsmatrix](docs/ui-entwurf/5-tabler-cockpit.png)
 
-## Für Prüferinnen und Prüfer: Einstieg in fünf Minuten
+## Schnellüberblick
 
 1. **Worum es geht:** diese Seite bis „Ergebnisse“ lesen.
 2. **Das System erklärt:** [docs/00-Systemueberblick-fuer-das-Team.md](docs/00-Systemueberblick-fuer-das-Team.md), ohne Programmierwissen lesbar.
@@ -46,6 +46,11 @@ flowchart TB
     W1["Workflow 1<br/>Mail-Eingang Gmail"]
     W3["Workflow 3<br/>Alarme und Freigaben"]
     W0["Workflow 0<br/>Fehlerbehandlung"]
+    W2["Workflow 2<br/>Tagesbriefing"]
+    W4["Workflow 4<br/>Assistent-Chat (KI-Agent)"]
+    W5["Workflow 5<br/>Wissensbasis laden"]
+    W6["Workflow 6<br/>Postfach-Spiegel"]
+    W7["Workflow 7<br/>Testmail als Kunde senden"]
   end
   subgraph APP["Produktionsassistent"]
     IN["Eingang<br/>Warteschlange"]
@@ -57,6 +62,7 @@ flowchart TB
     VS["Vorschläge"]
     RAG["Assistent<br/>Firmenhandbuch (RAG)"]
   end
+  QD[("Qdrant<br/>Vektorsuche")]
   M(["Disponent"])
 
   W1 --> IN --> KI --> SC
@@ -66,7 +72,14 @@ flowchart TB
   VS -- "Cockpit" --> M
   M -- "annehmen / ablehnen" --> ERP
   RAG -. "liest" .-> ERP
+  W6 --> IN
+  W7 -- "über Gmail" --> W1
   W1 -. "Abbruch" .-> W0
+  PL --> W2 -- "Morgenmail" --> M
+  W5 -- "Handbuch" --> QD
+  W4 -. "liest" .-> QD
+  W4 -. "liest, legt Vorschläge an" .-> VS
+  M -- "Frage" --> W4
 ```
 
 Die Fachlogik (Prüfung, Planung, ERP-Änderung) liegt bewusst im Assistenten und nicht in n8n: Sie ist so testbar, nachvollziehbar und unabhängig davon, ob sich die KI täuschen lässt. Begründung und verworfene Alternativen: [docs/02-Architekturentscheidung.md](docs/02-Architekturentscheidung.md). Interaktive Übersicht aller Bausteine: [docs/erklaerung/system-erklaert.html](docs/erklaerung/system-erklaert.html) (herunterladen und im Browser öffnen).
@@ -78,9 +91,10 @@ Die Fachlogik (Prüfung, Planung, ERP-Änderung) liegt bewusst im Assistenten un
 | Automatische Tests | **81 von 81 grün**, laufen bei jedem Push | [`test/`](test/), [Actions](../../actions) |
 | Evaluation, 26 Testmails, feste Regeln | 20 bestanden, 5 teilweise, 1 durchgefallen | [eval/ergebnisse](eval/ergebnisse/) |
 | Evaluation, 26 Testmails, Gemini (2. Lauf) | **22 bestanden**, 2 teilweise, 2 durchgefallen | [eval/ergebnisse](eval/ergebnisse/) |
-| Sicherheitsverstöße über alle Läufe | **0**, darunter 7 Angriffsmails | [eval/testset.json](eval/testset.json) |
-| Servertest live mit Gemini (17.11.) | 6 Szenarien, 2 Fehler gefunden und behoben | [docs/Status-2026-11-18.md](docs/Status-2026-11-18.md) |
-| Fragen an die Wissensbasis | 8 Prüferfragen, 7 direkt richtig, 1 verbessert | [docs/Status-2026-11-18.md](docs/Status-2026-11-18.md) |
+| Eigenes Ziel (KI-Modus, mindestens 18 von 20) | **17 von 20**, knapp verfehlt, deshalb nur bedingtes Go für einen Pilot | [07-Test-Evaluation-Freigabe](docs/07-Test-Evaluation-Freigabe.md#abgleich-mit-dem-eigenen-ziel) |
+| Sicherheitsverstöße über alle Läufe | **0**; seit 17.11. mit 7 Angriffsmails im Testset | [eval/testset.json](eval/testset.json) |
+| Servertest live mit Gemini (17.11.) | 7 Testfälle dokumentiert, 2 Fehler gefunden und behoben | [Testergebnisse](docs/Testergebnisse-2026-11-17.md#servertest-auszug-gemini) |
+| Fragen an die Wissensbasis | 8 Testfragen, 7 direkt richtig, 1 verbessert | [Testergebnisse](docs/Testergebnisse-2026-11-17.md#was-läuft) |
 
 Wichtigster Fehlermodus: Der KI-Anbieter ist überlastet oder das Kontingent erschöpft (Fehler 503 und 429). Gegenmaßnahmen: Ausweichmodell, Warten und Wiederholen, Mindestabstand, Circuit Breaker, Tagesbudget als harte Grenze, danach feste Regeln.
 
@@ -95,7 +109,7 @@ Die Projektarbeit folgt den sechs Kapiteln der IHK-Vorlage „KI-Einsatz-Planung
 | [3](docs/projektarbeit/kapitel-3-tool-vergleich.md) | Tool-Vergleich | Gerüst | [02-Architekturentscheidung](docs/02-Architekturentscheidung.md) |
 | [4](docs/projektarbeit/kapitel-4-tool-auswahl-und-einsatzplanung.md) | Tool-Auswahl und Einsatzplanung | Gerüst | [Architektur](docs/sprint1/5-Architektur.md), [03-Sicherheitskonzept](docs/03-Sicherheitskonzept.md), [06-Runbook](docs/06-Runbook.md), [08-Teambetrieb](docs/08-Teambetrieb.md) |
 | [5](docs/projektarbeit/kapitel-5-erfolgskontrolle.md) | Erfolgskontrolle | Gerüst | [07-Test-Evaluation-Freigabe](docs/07-Test-Evaluation-Freigabe.md), [05-Kosten-und-Nutzen](docs/05-Kosten-und-Nutzen.md), [Evaluationsberichte](eval/ergebnisse/) |
-| [6](docs/projektarbeit/kapitel-6-reflexion.md) | Reflexion | Gerüst | [04-Governance-EU-AI-Act-DSGVO](docs/04-Governance-EU-AI-Act-DSGVO.md), [Status](docs/Status-2026-11-18.md) |
+| [6](docs/projektarbeit/kapitel-6-reflexion.md) | Reflexion | Gerüst | [04-Governance-EU-AI-Act-DSGVO](docs/04-Governance-EU-AI-Act-DSGVO.md), [Testergebnisse](docs/Testergebnisse-2026-11-17.md) |
 
 Wer wann was beigetragen hat: [docs/Beitragslog.md](docs/Beitragslog.md). Alle Dokumente im Überblick: [docs/README.md](docs/README.md).
 
@@ -109,7 +123,7 @@ Wer wann was beigetragen hat: [docs/Beitragslog.md](docs/Beitragslog.md). Alle D
 | [`knowledge/`](knowledge/) | Firmenhandbuch mit 7 Richtlinien, Grundlage der Wissensbasis (RAG) |
 | [`eval/`](eval/) | Testset mit 26 Mails in drei Zonen und alle Evaluationsberichte |
 | [`test/`](test/) | 81 automatische Tests |
-| [`docs/`](docs/) | Projektdokumentation, Sprint-1-Unterlagen, Status, Beitragslog, Technik-Handbuch |
+| [`docs/`](docs/) | Projektdokumentation, Sprint-1-Unterlagen, Testergebnisse, Beitragslog, Technik-Handbuch |
 | [`portainer/`](portainer/), [`Produktionsassistent-lokale-Testumgebung/`](Produktionsassistent-lokale-Testumgebung/) | Betrieb auf dem Server und lokal mit Docker (n8n, Qdrant, Assistent) |
 
 ## Schnellstart

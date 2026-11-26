@@ -20,13 +20,13 @@ Gemeinsames Ausgabeformat für Claude, Gemini und Regeln (`src/ai/schema.js`), d
 |---|---|
 | Multi-Agenten-System (je Kategorie ein Spezialist) | Kein belegter Bedarf: ein gut beschriebener Agent schafft alle Kategorien (Evaluation). Mehr Kosten, mehr Latenz, schwerer zu debuggen. |
 | KI schreibt direkt ins ERP (Werkzeug „Termin ändern“) | Prompt Injection könnte das ERP verändern. Schreibende Werkzeuge nur mit Freigabe, daher Code statt KI. |
-| Alles in n8n (LLM-Node + Code-Nodes) | Planung mit Kapazität, Personal-Matching und Was-wäre-wenn ist in Code besser testbar (50 automatische Tests). n8n übernimmt, was es gut kann: Trigger, Gmail, Zeitpläne, Freigaben. |
+| Alles in n8n (LLM-Node + Code-Nodes) | Planung mit Kapazität, Personal-Matching und Was-wäre-wenn ist in Code besser testbar (81 automatische Tests). n8n übernimmt, was es gut kann: Trigger, Gmail, Zeitpläne, Freigaben. |
 | Copilot Studio | Gute Wahl bei Microsoft 365. Hier fehlt M365, Gmail und n8n sind vorhanden; zudem Kosten pro Credit. |
-| Vektordatenbank mit Embeddings für RAG | Für 7 Handbuchdokumente überdimensioniert. BM25 lokal, kostenlos, erklärbar. Grenze: Synonyme, teils durch Synonymliste ausgeglichen. |
+| Nur Vektordatenbank mit Embeddings für RAG | Für 7 Handbuchdokumente überdimensioniert. Der eingebaute Assistent nutzt BM25: lokal, kostenlos, erklärbar, auch ohne KI-Anbieter verfügbar. Grenze: Synonyme, teils durch Synonymliste ausgeglichen. Ergänzt wurde später der n8n-Chat (Workflow 4 und 5) mit Qdrant, um den Weg über Embeddings zu zeigen; die Kernstrecke hängt nicht davon ab. |
 
 ## Kipp-Kriterien (wann neu entscheiden?)
 - Erkennungsqualität laut Feedback dauerhaft unter 80 Prozent in einer Kategorie: Spezialisierten Agenten oder Few-Shot-Beispiele je Kategorie prüfen.
-- Wissensbasis über 100 Dokumente oder viele Treffer-Lücken im Assistenten: Embedding-Suche (z. B. Qdrant) einführen.
+- Wissensbasis über 100 Dokumente oder viele Treffer-Lücken im Assistenten: Embedding-Suche (Qdrant, im n8n-Chat schon vorhanden) auch im eingebauten Assistenten einsetzen.
 - Mehr als ein Werk oder mehrstufige Arbeitspläne: Optimierungsverfahren statt Heuristik.
 
 ## Zustand und Gedächtnis

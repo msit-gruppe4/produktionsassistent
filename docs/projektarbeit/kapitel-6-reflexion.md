@@ -4,7 +4,7 @@
 
 *Was hat nachweislich funktioniert? Welche Grenze bleibt bestehen?*
 
-> Material: [Status › Was läuft](../Status-2026-11-18.md#was-läuft-live-auf-dem-server-getestet-am-1711), [Technik-Handbuch › Grenzen](../technik-handbuch.md#grenzen-ehrlich), [03-Sicherheitskonzept › Ehrliche Grenzen](../03-Sicherheitskonzept.md#ehrliche-grenzen)
+> Material: [Testergebnisse › Was läuft](../Testergebnisse-2026-11-17.md#was-läuft), [Technik-Handbuch › Grenzen](../technik-handbuch.md#grenzen-ehrlich), [03-Sicherheitskonzept › Ehrliche Grenzen](../03-Sicherheitskonzept.md#ehrliche-grenzen)
 
 _offen_
 

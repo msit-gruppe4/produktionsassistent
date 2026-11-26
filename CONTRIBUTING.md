@@ -46,7 +46,7 @@ Die Tests prüfen unter anderem, dass die KI nichts ohne Menschen ändern kann. 
 Bei jedem Push laufen auf GitHub zwei Prüfungen (Reiter *Actions*):
 
 - **Tests:** alle automatischen Tests mit Node.js 24.
-- **Privatsphäre-Check:** sucht nach Schlüsseln, Tokens, lokalen Benutzerpfaden und verbotenen Dateien (`.env`, Datenbanken, Schlüsseldateien).
+- **Privatsphäre-Check:** sucht nach Schlüsseln, Tokens, lokalen Benutzerpfaden, der Serveradresse und verbotenen Dateien (`.env`, Datenbanken, Schlüsseldateien).
 
 Ein rotes Kreuz heißt: Etwas stimmt nicht. Ist ein Schlüssel hochgeladen worden, hilft Löschen allein nicht, weil die Historie ihn behält. Dann den Schlüssel sofort beim Anbieter neu erzeugen und Henry Bescheid geben.
 

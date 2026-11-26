@@ -14,6 +14,6 @@
 
 *Welcher Einsatzbereich gehört in den Kernumfang? Welcher Bereich wurde bewusst ausgeschlossen und warum?*
 
-> Material: [Status › Kern und Ausbau](../Status-2026-11-18.md#kern-und-ausbau), [Komplexitätsübersicht › Außerhalb der Bewertung](../sprint1/3-Komplexitaetsuebersicht.md#außerhalb-der-bewertung-vorhanden). Wichtige Abgrenzung: Planung und ERP-Änderung bewusst **nicht** durch KI, sondern fester Code.
+> Material: [Systemüberblick › Kern und Ausbau](../00-Systemueberblick-fuer-das-Team.md#kern-und-ausbau), [Komplexitätsübersicht › Außerhalb der Bewertung](../sprint1/3-Komplexitaetsuebersicht.md#außerhalb-der-bewertung-vorhanden). Wichtige Abgrenzung: Planung und ERP-Änderung bewusst **nicht** durch KI, sondern fester Code.
 
 _offen_

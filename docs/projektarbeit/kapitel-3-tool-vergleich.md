@@ -20,6 +20,6 @@
 
 *Welche Option war in einem Bereich stärker, aber insgesamt ungeeignet? Welche Annahme könnte die Empfehlung verändern?*
 
-> Material: [02-Architekturentscheidung › Kipp-Kriterien](../02-Architekturentscheidung.md#kipp-kriterien-wann-neu-entscheiden), [Umsetzungsweg › Stresstest](../sprint1/4-Umsetzungsweg.md#stresstest-gegenargument), [Status › Risiken](../Status-2026-11-18.md#risiken) (Punkt 3: n8n als Kernplattform, Richtwert Nodes)
+> Material: [02-Architekturentscheidung › Kipp-Kriterien](../02-Architekturentscheidung.md#kipp-kriterien-wann-neu-entscheiden), [Umsetzungsweg › Stresstest](../sprint1/4-Umsetzungsweg.md#stresstest-gegenargument), [02-Architekturentscheidung › Verworfene Alternativen](../02-Architekturentscheidung.md#verworfene-alternativen) (warum die Fachlogik nicht in n8n liegt)
 
 _offen_

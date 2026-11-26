@@ -51,7 +51,7 @@ Der Assistent läuft auf dem Server, das Team arbeitet nur im Browser. Eigene Ko
 
 ### Auf den Server (Portainer) und n8n anbinden
 
-Schritt-für-Schritt: die Server-Anleitung bei Andreas (nicht im Repo, weil sie Konten und Zugänge enthält) sowie [n8n/export-github/README.md](../n8n/export-github/README.md). Dateien dafür in `portainer/` (Build-Kontext, Stack, zufällige Zugangsdaten in `geheim.env`, nicht weitergeben) und `n8n/` (drei Workflows).
+Schritt-für-Schritt: die Server-Anleitung bei Andreas (nicht im Repo, weil sie Konten und Zugänge enthält) sowie [n8n/export-github/README.md](../n8n/export-github/README.md). Dateien dafür in `portainer/` (Build-Kontext, Stack, zufällige Zugangsdaten in `geheim.env`, nicht weitergeben) und `n8n/export-github/` (acht Workflows).
 
 ---
 
@@ -65,7 +65,7 @@ Schritt-für-Schritt: die Server-Anleitung bei Andreas (nicht im Repo, weil sie 
 | 4 | **Freigabe per Mail** (n8n Send and Wait): Ersatzmaterial freigeben, Auftrag wieder pünktlich, Aufgabe „Kundenfreigabe einholen“ entsteht. | Gmail, Cockpit |
 | 5 | **Assistent fragen**: „Darf ich für FahrzeugTechnik HX420 statt HX340 einsetzen?“ Antwort mit Quelle aus dem Handbuch. | Assistent |
 | 6 | **Sicherheit**: Manipulationsversuch senden. Keine ERP-Änderung, Warnung, Protokoll. | Simulator, Postfach, Protokoll |
-| 7 | **Messen**: Monitoring-Kennzahlen, Evaluation 19 von 20, Feedback-Knopf im Postfach. | Monitoring |
+| 7 | **Messen**: Monitoring-Kennzahlen, Evaluation mit 26 Testmails, Feedback-Knopf im Postfach. | Monitoring |
 
 ---
 

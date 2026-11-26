@@ -41,4 +41,4 @@ Tagesbudget in Dollar als **harte Grenze** (nicht nur Alarm). Danach regelbasier
 1. Die Schwärzung erkennt keine Namen und keine Gesundheitsangaben im Fließtext (z. B. „ist krankgeschrieben“).
 2. Ohne HTTPS gehen Passwort und Sitzungs-Cookie lesbar durchs Netz. Für Zugriff außerhalb des Firmennetzes: Reverse Proxy mit HTTPS (`portainer/stack-mit-https.yml`, dann `COOKIE_SECURE=1`).
 3. Absender lassen sich fälschen (Spoofing). Die Vertrauensprüfung prüft nur die Adresse, nicht SPF/DKIM.
-4. Keine Benutzerrollen: Wer das Passwort hat, darf alles freigeben.
+4. Rollen sind grob (Admin, Planer/in, Nur lesen): Jede Person mit der Rolle Planer/in darf alles freigeben, ein Vier-Augen-Prinzip gibt es nicht.

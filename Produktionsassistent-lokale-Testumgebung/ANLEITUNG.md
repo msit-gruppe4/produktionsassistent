@@ -9,7 +9,7 @@ Es laufen drei Container: **n8n** (gleiche Version wie auf dem Server, 2.44.7), 
 ## 1. Einmalig einrichten (ca. 20 Minuten)
 
 1. **Docker Desktop** installieren und starten: https://www.docker.com/products/docker-desktop/
-2. Das Team-ZIP entpacken. Im Ordner `Produktionsassistent/Produktionsassistent-lokale-Testumgebung` die Datei `env-vorlage.txt` kopieren, die Kopie in **`.env`** umbenennen und ausfüllen:
+2. Das Repo klonen (oder auf GitHub *Code → Download ZIP* und entpacken). Im Ordner `Produktionsassistent-lokale-Testumgebung` die Datei `env-vorlage.txt` kopieren, die Kopie in **`.env`** umbenennen und ausfüllen:
    - `DASHBOARD_PASSWORD`: eigenes Passwort für den Assistenten
    - `INGEST_TOKEN` und `N8N_WEBHOOK_TOKEN`: zwei beliebige lange Zufallstexte (merken, siehe Schritt 5)
    - `GEMINI_API_KEY`: optional, kostenlos unter https://aistudio.google.com/apikey. Ohne Schlüssel arbeitet der Assistent mit festen Regeln.
@@ -63,5 +63,5 @@ Die heruntergeladene Datei enthält keine Passwörter oder Schlüssel, wohl aber
 ## 4. Stoppen und aufräumen
 
 - Anhalten: `docker compose stop`, später wieder `docker compose start`
-- Neue Fassung des Assistenten: neues Team-ZIP entpacken, `docker compose up -d --build`
+- Neue Fassung des Assistenten: Repo aktualisieren (*Pull origin*), `docker compose up -d --build`
 - Alles löschen, inklusive Daten: `docker compose down -v`

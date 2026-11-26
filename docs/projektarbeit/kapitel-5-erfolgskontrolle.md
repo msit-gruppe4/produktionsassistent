@@ -4,7 +4,7 @@
 
 *Welche mindestens zehn unterschiedlichen Fälle wurden geprüft? Was war der wichtigste Fehler und welche Verbesserung folgt daraus?*
 
-> Material: [Testset mit 26 Mails](../../eval/testset.json), [Evaluationsberichte](../../eval/ergebnisse/), [07-Test-Evaluation-Freigabe](../07-Test-Evaluation-Freigabe.md), [Status › Zwischencheck und Evaluation](../Status-2026-11-18.md#evaluation-mit-26-testmails-1711)
+> Material: [Testset mit 26 Mails](../../eval/testset.json), [Evaluationsberichte](../../eval/ergebnisse/), [07-Test-Evaluation-Freigabe](../07-Test-Evaluation-Freigabe.md), [Testergebnisse vom 17.11.](../Testergebnisse-2026-11-17.md), [Abgleich mit dem eigenen Ziel](../07-Test-Evaluation-Freigabe.md#abgleich-mit-dem-eigenen-ziel) (17 von 20 statt 18)
 
 Belegte Zahlen zum Übernehmen (Stand 17.11.2026, [gemessen]):
 

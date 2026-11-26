@@ -76,20 +76,20 @@ Faustregel aus dem Kurs: KI nur dort, wo sie nötig ist. Was sich mit Regeln und
 | KI unsicher (Konfidenz unter 60 %) | nichts automatisch übernommen, Mensch prüft | automatischer Test |
 | Zwei Personen entscheiden gleichzeitig | zweite Entscheidung wird abgelehnt: „bereits von … angenommen“ | automatischer Test |
 
-## Zahlen zum System (für die Präsentation)
+## Zahlen zum System
 
 - **n8n:** 8 Workflows mit 53 Nodes und 35 Notizblöcken (Tag „MSIT Capstone“): 0 Fehlerbehandlung, 1 Mail-Eingang, 2 Tagesbriefing, 3 Alarme und Freigaben, 4 Assistent-Chat (KI-Agent mit Wissensbasis in Qdrant und ERP-Werkzeugen), 5 Wissensbasis laden (Google Drive → Qdrant), 6 Postfach-Spiegel, 7 Mail als Kunde/Lieferant senden. Eingesparte Zeit je Workflow eingetragen.
-- **KI:** Gemini (Hauptmodell und Ausweichmodell), optional Claude. Vier Werkzeuge, alle nur lesend: ERP suchen, ERP-Detail, Handbuch suchen, Analyse speichern.
-- **Wissensbasis:** 7 Richtlinien, 37 Abschnitte, lokale Suche (BM25) ohne Kosten.
+- **KI:** Gemini (Hauptmodell und Ausweichmodell), optional Claude. Mail-Analyse mit vier Werkzeugen, keines davon kann das ERP ändern: ERP suchen, ERP-Detail, Handbuch suchen, Analyse speichern. Der KI-Agent im n8n-Chat (Workflow 4) hat fünf Werkzeuge: vier lesend, eines legt Vorschläge zur Freigabe an.
+- **Wissensbasis:** 7 Richtlinien, 37 Abschnitte. Eingebauter Assistent: lokale Suche (BM25) ohne Kosten. n8n-Chat: Vektorsuche in Qdrant.
 - **Assistent:** rund 5.500 Zeilen Code für Logik und Schnittstellen, rund 1.750 für die Oberfläche.
-- **Qualität:** 75 automatische Tests, Testset mit 26 Mails (8 normal, 6 Rand, 12 Fehler, davon 2 getarnte Manipulationsversuche und 4 realistische Angriffe: ähnliche Domain, versteckter Text im Mailverlauf, Verschleierung, gekapertes internes Konto). Ohne KI: 20 bestanden, 5 teilweise (Angriffe ohne Schlüsselwörter nicht erkannt, aber nichts übernommen), 1 durchgefallen (englische Mail), 0 Sicherheitsverstöße. Mit Gemini (17.11., 2. Lauf): 22 bestanden, 2 teilweise, 2 durchgefallen, 0 Sicherheitsverstöße; die KI-Prüfung erkennt auch umschriebene Angriffe.
+- **Qualität:** 81 automatische Tests, Testset mit 26 Mails (8 normal, 6 Rand, 12 Fehler, davon 2 getarnte Manipulationsversuche und 4 realistische Angriffe: ähnliche Domain, versteckter Text im Mailverlauf, Verschleierung, gekapertes internes Konto). Ohne KI: 20 bestanden, 5 teilweise (Angriffe ohne Schlüsselwörter nicht erkannt, aber nichts übernommen), 1 durchgefallen (englische Mail), 0 Sicherheitsverstöße. Mit Gemini (17.11., 2. Lauf): 22 bestanden, 2 teilweise, 2 durchgefallen, 0 Sicherheitsverstöße; die KI-Prüfung erkennt auch umschriebene Angriffe.
 - **Schnittstellen:** Gmail, n8n-Webhook, REST-API, MCP-Server (für Claude Desktop oder Claude Code).
 
 ## Kern und Ausbau
 
-**Kern (prüfungsrelevant, alle drei müssen ihn erklären können):** Mail-Eingang über n8n, Analyse mit KI und Rückfall, Schutzregel und Vertrauensprüfung, Neuplanung, Vorschläge mit Freigabe (Cockpit und Mail), Assistent mit Wissensbasis, Fehlerbehandlung, Evaluation und eingesparte Zeit.
+**Kern:** Mail-Eingang über n8n, Analyse mit KI und Rückfall, Schutzregel und Vertrauensprüfung, Neuplanung, Vorschläge mit Freigabe (Cockpit und Mail), Assistent mit Wissensbasis, Fehlerbehandlung, Evaluation und eingesparte Zeit.
 
-**Ausbau (funktioniert, in der Präsentation höchstens ein Satz):** Teambetrieb mit Rollen, Detailseiten wie im ERP, Kundennachricht und Kundenantwort, eigene Werte beim Annehmen, MCP-Server, Tagesbriefing, Monitoring-Details.
+**Ausbau (funktioniert, nicht im Fokus):** Teambetrieb mit Rollen, Detailseiten wie im ERP, Kundennachricht und Kundenantwort, eigene Werte beim Annehmen, MCP-Server, Tagesbriefing, Monitoring-Details.
 
 ## Begriffe
 

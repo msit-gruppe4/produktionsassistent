@@ -1,11 +1,11 @@
 # Runbook: Betrieb, Störungen, Rollback
 
-Für Personen, die den Bau nicht kennen. Zugang: Portainer (Container `produktionsassistent`), n8n (Workflows „Produktionsassistent 1 bis 3“), Oberfläche mit Passwort.
+Für Personen, die den Bau nicht kennen. Zugang: Portainer (Container `produktionsassistent`), n8n (Workflows „Produktionsassistent 0 bis 7“), Oberfläche mit Passwort.
 
 ## Täglich (2 Minuten)
 1. Reiter **Monitoring**: alle Kennzahlen grün? Rote Werte siehe unten.
 2. Reiter **Protokoll**: Einträge der Art „fehler“ oder „sicherheit“ seit gestern?
-3. n8n: Executions der drei Workflows ohne Fehler?
+3. n8n: Executions der acht Workflows ohne Fehler?
 
 ## Störung A: KI antwortet nicht, Rückfallquote steigt
 - **Erkennen:** Monitoring „Rückfall auf Regeln“ über 20 Prozent, Kopfzeile „KI pausiert“, Protokoll „Analyse fehlgeschlagen“.

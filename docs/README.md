@@ -31,13 +31,11 @@ Alle Dokumente des Projekts, geordnet nach Zweck. Die Gliederung der IHK-Projekt
 
 [Scope](sprint1/1-Scope.md) · [Erfolgskriterien](sprint1/2-Erfolgskriterien.md) · [Komplexitätsübersicht](sprint1/3-Komplexitaetsuebersicht.md) · [Umsetzungsweg](sprint1/4-Umsetzungsweg.md) · [Architektur](sprint1/5-Architektur.md) · [Build-Plan](sprint1/6-Build-Plan.md) · [Peer-Review](sprint1/7-Peer-Review.md)
 
-## Projektsteuerung
+## Nachweise und Zusammenarbeit
 
 | Dokument | Inhalt |
 |---|---|
 | [Beitragslog.md](Beitragslog.md) | Wer hat wann was gemacht, mit Entscheidung und Werkzeugen (IHK-Pflicht) |
-| [Status-2026-11-18.md](Status-2026-11-18.md) | Statuscheck vom 18.11. mit Servertest und Evaluation |
+| [Testergebnisse-2026-11-17.md](Testergebnisse-2026-11-17.md) | Servertest und Evaluation mit Gemini |
 | [Test-n8n-Assistent-2026-11-18.md](Test-n8n-Assistent-2026-11-18.md) | Test des n8n-Assistenten |
-| [TODO-Oberflaeche.md](TODO-Oberflaeche.md) | Offene Punkte der Oberfläche |
-| [team/](team/) | Word-Fassungen von Status und Systemüberblick |
 | [ui-entwurf/](ui-entwurf/) | Screenshots: Oberfläche vorher und Entwürfe |

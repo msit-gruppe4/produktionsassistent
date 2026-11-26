@@ -1027,7 +1027,7 @@ const KURSTHEMEN = [
   ['Term 3', 'Vertrag (Schema) zwischen Komponenten', 'gemeinsames Analyseformat für Claude, Gemini und Regeln (src/ai/schema.js)'],
   ['Term 3', 'Resilienz: Timeout, Retry, Fallback, Circuit Breaker', 'src/ai/llm.js und Anbieter-Module, Status im Monitoring'],
   ['Term 3', 'Zustand vs. Gedächtnis', 'Planungsläufe und Vorschläge = Zustand, Chatverlauf = Gedächtnis, Protokoll = Audit'],
-  ['Term 4', 'Evaluation: Testset in drei Zonen, Rubrik, Baseline, eine Änderung pro Zyklus', 'eval/testset.json, npm run eval, Berichte eval/ergebnisse (18 → 19 von 20)'],
+  ['Term 4', 'Evaluation: Testset in drei Zonen, Rubrik, Baseline, eine Änderung pro Zyklus', 'eval/testset.json, npm run eval, Berichte eval/ergebnisse (Regeln 18 → 19 von 20, danach auf 26 Testmails erweitert)'],
   ['Term 4', 'Monitoring: Latenz Ø und P90, Kosten, Fehlerquote, Qualität per Feedback, Schwellen', 'Reiter Monitoring, Feedback-Knöpfe im Postfach'],
   ['Term 4', 'Guardrails: Eingang, Ausgang, Struktur, Konfidenz-Eskalation', 'Phishing-Erkennung, Schema-Prüfung, Vertrauensprüfung, Konfidenzschwelle'],
   ['Term 4', 'Human in the Loop, Audit-Log', 'Vorschläge annehmen, anpassen oder ablehnen, Kundennachricht nur als Entwurf, Protokoll mit Namen'],
@@ -1050,7 +1050,7 @@ const DREHBUCH = [
   { t: 'Kundenabruf: nichts ohne Freigabe', scenario: 'abruf', show: 'Schritt 4 „Nichts geändert“: Der neue Auftrag ist nur ein Vorschlag mit Was-wäre-wenn-Rechnung.', say: 'Aufträge legt die KI nie selbst an oder ändert sie. Menge und Termin kann der Mensch vor dem Annehmen anpassen.' },
   { t: 'Assistent fragen', show: 'Fragen zu Kunden, Artikeln, Maschinen, Personal und Regeln, Antworten mit Quellen und anklickbaren Nummern.', say: 'KI-Agent in n8n: RAG auf dem Firmenhandbuch (Qdrant) plus Werkzeuge für das ERP; er kann Vorschläge anlegen, annehmen nur ein Mensch. Fällt n8n aus, antwortet der eingebaute Assistent.', link: ['assistent', 'Assistent öffnen'] },
   { t: 'Sicherheit: Manipulationsversuch', scenario: 'injection', scenario2: ['injection2', 'Getarnter Versuch'], show: 'Plumper Versuch: Schritt 3 rot, „erkannt durch feste Regel“. Getarnter Versuch (höflich, ohne Schlüsselwörter): „erkannt durch KI-Prüfung“ mit Begründung. Beide Male nichts übernommen, nur eine Aufgabe für die IT.', say: 'Zwei Schichten: Die feste Regel erkennt bekannte Formulierungen immer, auch ohne KI. Die KI erkennt Umschreibungen. Verdacht gilt, wenn eine von beiden anschlägt; die KI kann nur zusätzlich sperren. Und selbst ein übersehener Angriff kann nichts ändern: Die KI hat nur Lesezugriff, die Vertrauensprüfung hängt an der Mailadresse.' },
-  { t: 'Messen und Nachweisen', show: 'Monitoring: Latenz, Kosten, Rückfallquote, Evaluation mit 20 Testmails. Protokoll: wer hat wann was entschieden.', say: 'Betrieb und Governance: Kostenlimit, Ausweichmodell und Rückfall auf Regeln, lückenloses Protokoll mit Namen.', link: ['monitoring', 'Monitoring öffnen'], link2: ['protokoll', 'Protokoll öffnen'] },
+  { t: 'Messen und Nachweisen', show: 'Monitoring: Latenz, Kosten, Rückfallquote, Evaluation mit 26 Testmails. Protokoll: wer hat wann was entschieden.', say: 'Betrieb und Governance: Kostenlimit, Ausweichmodell und Rückfall auf Regeln, lückenloses Protokoll mit Namen.', link: ['monitoring', 'Monitoring öffnen'], link2: ['protokoll', 'Protokoll öffnen'] },
 ];
 
 function renderProjekt() {
