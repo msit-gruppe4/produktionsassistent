@@ -34,14 +34,14 @@ Dazu Assistent (Chat): 30 Fragen je Tag, ca. 0,03 $ je Frage mit Opus, rund 20 $
 ## Nutzen (geschätzt bzw. unbewiesen)
 | Nutzen | Annahme | je Monat |
 |---|---|---|
-| Zeitersparnis Disposition | 1 Minute je Mail, 150 Mails, 21 Tage, 45 €/h (unbewiesen) | 2.360 € |
+| Zeitersparnis Disposition | 1 Minute je Mail, 150 Mails, 21 Tage, 45 €/h (unbewiesen) | 2.363 € |
 | Vermiedene Sonderfracht | 1 früh erkannter Lieferverzug je Monat, 800 € (unbewiesen) | 800 € |
-| **Summe** | | **3.160 €** |
+| **Summe** | | **3.163 €** |
 
 ## ROI über 3 Jahre
-- Nutzen: 36 × 3.160 € = 113.760 €
+- Nutzen: 36 × 3.162,50 € = 113.850 €
 - Kosten: 13.000 € + 36 × 535 € = 32.260 €
-- **ROI = (Nutzen minus Kosten) geteilt durch Kosten = 253 %**, Gewinnschwelle nach etwa **5 Monaten** (13.000 € / 2.625 € Überschuss je Monat).
+- **ROI = (Nutzen minus Kosten) geteilt durch Kosten = 253 %**, Gewinnschwelle nach etwa **5 Monaten** (13.000 € / 2.628 € Überschuss je Monat).
 
 ## Sensitivität
 Die Zeitersparnis je Mail verschiebt das Ergebnis am stärksten: bei 0,5 Minuten sinkt der Überschuss auf rund 1.445 € je Monat, Gewinnschwelle nach 9 Monaten. Bei Opus statt Sonnet steigen die Kosten um rund 125 € je Monat, die Gewinnschwelle verschiebt sich kaum. Deshalb misst der Pilot zuerst die Zeitersparnis (Stichprobe: Bearbeitungszeit je Mail vorher und nachher).

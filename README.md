@@ -17,7 +17,7 @@ Ein Assistent für die Disposition eines Automobilzulieferers. Er liest eingehen
 
 ## Schnellüberblick
 
-1. **Worum es geht:** diese Seite bis „Ergebnisse“ lesen.
+1. **Worum es geht:** diese Seite bis „Ergebnisse“ lesen. Die fertigen Abgabe-Dokumente (Bericht, Präsentation, Fallstudie) liegen als PDF in [`docs/abgabe/`](docs/abgabe/).
 2. **Das System erklärt:** [docs/00-Systemueberblick-fuer-das-Team.md](docs/00-Systemueberblick-fuer-das-Team.md), ohne Programmierwissen lesbar.
 3. **Nachweise:** [Evaluationsberichte](eval/ergebnisse/), [Testset](eval/testset.json), [automatische Tests](../../actions).
 4. **n8n:** [die acht Workflows](n8n/export-github/) mit Import-Anleitung.
@@ -100,7 +100,7 @@ Wichtigster Fehlermodus: Der KI-Anbieter ist überlastet oder das Kontingent ers
 
 ## IHK-Projektarbeit
 
-Die Projektarbeit folgt den sechs Kapiteln der IHK-Vorlage „KI-Einsatz-Planung“. Der Bericht entsteht in [`docs/projektarbeit/`](docs/projektarbeit/), ein Kapitel je Datei, mit Projektdaten, Schreibregeln und der finalen Prüfliste.
+Die Projektarbeit folgt den sechs Kapiteln der IHK-Vorlage „KI-Einsatz-Planung“. Der fertige Bericht liegt als PDF in [`docs/abgabe/`](docs/abgabe/). Entstanden ist er in [`docs/projektarbeit/`](docs/projektarbeit/), ein Kapitel je Datei, mit Projektdaten, Schreibregeln und der finalen Prüfliste.
 
 | Kapitel | Inhalt | Stand | Material im Repo |
 |---|---|---|---|
