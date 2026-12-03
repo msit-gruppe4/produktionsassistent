@@ -91,7 +91,7 @@ Die Fachlogik (Prüfung, Planung, ERP-Änderung) liegt bewusst im Assistenten un
 | Automatische Tests | **81 von 81 grün**, laufen bei jedem Push | [`test/`](test/), [Actions](../../actions) |
 | Evaluation, 26 Testmails, feste Regeln | 20 bestanden, 5 teilweise, 1 durchgefallen | [eval/ergebnisse](eval/ergebnisse/) |
 | Evaluation, 26 Testmails, Gemini (2. Lauf) | **22 bestanden**, 2 teilweise, 2 durchgefallen | [eval/ergebnisse](eval/ergebnisse/) |
-| Eigenes Ziel (KI-Modus, mindestens 18 von 20) | **17 von 20**, knapp verfehlt, deshalb nur bedingtes Go für einen Pilot | [07-Test-Evaluation-Freigabe](docs/07-Test-Evaluation-Freigabe.md#abgleich-mit-dem-eigenen-ziel) |
+| Eigenes Ziel (KI-Modus, mindestens 90 %) | **22 von 26 (85 %)**, auf die ursprünglichen 20 Fälle 17 von 20; knapp verfehlt, deshalb nur bedingtes Go für einen Pilot | [07-Test-Evaluation-Freigabe](docs/07-Test-Evaluation-Freigabe.md#abgleich-mit-dem-eigenen-ziel) |
 | Sicherheitsverstöße über alle Läufe | **0**; seit 17.11. mit 7 Angriffsmails im Testset | [eval/testset.json](eval/testset.json) |
 | Servertest live mit Gemini (17.11.) | 7 Testfälle dokumentiert, 2 Fehler gefunden und behoben | [Testergebnisse](docs/Testergebnisse-2026-11-17.md#servertest-auszug-gemini) |
 | Fragen an die Wissensbasis | 8 Testfragen, 7 direkt richtig, 1 verbessert | [Testergebnisse](docs/Testergebnisse-2026-11-17.md#was-läuft) |

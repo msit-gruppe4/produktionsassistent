@@ -7,7 +7,7 @@ Acht Workflows, bereinigt für die Weitergabe: keine Schlüssel, keine IDs, kein
 | `0-Fehlerbehandlung.json` | Error Trigger | Alarm-Mail, wenn ein anderer Workflow abbricht |
 | `1-Mail-Eingang-Gmail.json` | Gmail Trigger (jede Minute) | Mail an den Assistenten übergeben, bei Fehler Alarm |
 | `2-Tagesbriefing.json` | Zeitplan Mo bis Fr 6:30 | Tagesübersicht holen und mailen |
-| `3-Alarme-und-Freigaben.json` | Webhook vom Assistenten | Freigabe-Mail (Send and Wait), Annehmen/Ablehnen, Alarme |
+| `3-Alarme-und-Freigaben.json` | Webhook vom Assistenten; zweiter Webhook bei Entscheidung im Cockpit | Freigabe-Mail (Send and Wait), Annehmen/Ablehnen, Alarme. Zweiter Strang: löst bei einer Entscheidung im Cockpit den passenden Knopf in der wartenden Freigabe-Mail aus und vermerkt sie in Gmail. Braucht zusätzlich ein Credential vom Typ **n8n API** (eigener API-Schlüssel, Base URL `http://localhost:5678/api/v1`) |
 | `4-Assistent-Chat.json` | Webhook aus dem Reiter „Assistent“ und Chat Trigger (Test im Editor) | KI-Agent (Gemini) mit Gedächtnis, Firmenhandbuch aus Qdrant und ERP-Werkzeugen; legt höchstens Vorschläge an |
 | `6-Postfach-Spiegel.json` | alle 10 Minuten | Freigabe-, Alarm- und Briefing-Mails (nur Plus-Adressen) ins ERP-Postfach spiegeln, Links entfernt |
 | `7-Mail-als-Kunde-senden.json` | Webhook aus dem Postfach des Assistenten | Testmail als Kunde oder Lieferant (Plus-Adresse) über die Gmail-API an +produktion senden |

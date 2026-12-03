@@ -2,12 +2,6 @@
   "name": "Produktionsassistent 3: Alarme und Freigaben",
   "nodes": [
     {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "produktionsassistent",
-        "authentication": "headerAuth",
-        "options": {}
-      },
       "name": "Webhook vom Assistenten",
       "webhookId": "760c06f4-f48f-41a8-9389-508cf3e9f4cc",
       "type": "n8n-nodes-base.webhook",
@@ -16,6 +10,12 @@
         0,
         32
       ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "produktionsassistent",
+        "authentication": "headerAuth",
+        "options": {}
+      },
       "credentials": {
         "httpHeaderAuth": {
           "name": "Produktionsassistent Webhook (X-Api-Key)"
@@ -23,6 +23,13 @@
       }
     },
     {
+      "name": "Ist Vorschlag?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        320,
+        32
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -45,21 +52,22 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "name": "Ist Vorschlag?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        320,
-        32
-      ]
+      }
     },
     {
+      "name": "Freigabe per Gmail",
+      "webhookId": "7b7c6455-9405-4c2d-ba06-6cdb3240e750",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        576,
+        -32
+      ],
       "parameters": {
         "operation": "sendAndWait",
         "sendTo": "={{ $('Einstellungen').item.json.adresse_freigabe }}",
-        "subject": "=Freigabe nötig: {{ $json.body.suggestion.title }}",
-        "message": "=Der KI-Produktionsassistent schlägt vor:\n\n{{ $json.body.suggestion.title }}\n\n{{ $json.body.suggestion.detail }}\n\n{{ $json.body.suggestion.requires_approval ? 'Achtung: Für diese Maßnahme ist zusätzlich eine Freigabe des Kunden nötig.' : '' }}\n\nBitte freigeben oder ablehnen. Hinweis: Vorschlag wurde von einer KI erstellt.",
+        "subject": "=Freigabe nötig (Vorschlag #{{ $json.body.suggestion.id }}): {{ $json.body.suggestion.title }}",
+        "message": "=Der KI-Produktionsassistent schlägt vor (Vorschlag #{{ $json.body.suggestion.id }}):\n\n{{ $json.body.suggestion.title }}\n\n{{ $json.body.suggestion.detail }}\n\n{{ $json.body.suggestion.requires_approval ? 'Achtung: Für diese Maßnahme ist zusätzlich eine Freigabe des Kunden nötig.' : '' }}\n\nBitte freigeben oder ablehnen. Hinweis: Vorschlag wurde von einer KI erstellt.",
         "approvalOptions": {
           "values": {
             "approvalType": "double"
@@ -74,14 +82,6 @@
           }
         }
       },
-      "name": "Freigabe per Gmail",
-      "webhookId": "7b7c6455-9405-4c2d-ba06-6cdb3240e750",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
-      "position": [
-        576,
-        -160
-      ],
       "credentials": {
         "gmailOAuth2": {
           "name": "Gmail Produktionsassistent"
@@ -89,6 +89,13 @@
       }
     },
     {
+      "name": "Freigegeben?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        848,
+        -32
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -112,47 +119,19 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "name": "Freigegeben?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        848,
-        -160
-      ]
+      }
     },
     {
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Webhook vom Assistenten').item.json.body.callback_base }}/api/suggestions/{{ $('Webhook vom Assistenten').item.json.body.suggestion.id }}/accept",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "options": {
-          "response": {
-            "response": {
-              "neverError": true
-            }
-          },
-          "timeout": 120000
-        }
-      },
       "name": "Annehmen",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
         1440,
-        -128
+        -80
       ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "name": "Produktionsassistent API (X-Api-Key)"
-        }
-      }
-    },
-    {
       "parameters": {
         "method": "POST",
-        "url": "={{ $('Webhook vom Assistenten').item.json.body.callback_base }}/api/suggestions/{{ $('Webhook vom Assistenten').item.json.body.suggestion.id }}/reject",
+        "url": "={{ $('Webhook vom Assistenten').item.json.body.callback_base }}/api/suggestions/{{ $('Webhook vom Assistenten').item.json.body.suggestion.id }}/accept?erstellt={{ encodeURIComponent($('Webhook vom Assistenten').item.json.body.suggestion.created_at || '') }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -164,13 +143,6 @@
           "timeout": 120000
         }
       },
-      "name": "Ablehnen",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [
-        1440,
-        16
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "name": "Produktionsassistent API (X-Api-Key)"
@@ -178,6 +150,42 @@
       }
     },
     {
+      "name": "Ablehnen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1440,
+        64
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Webhook vom Assistenten').item.json.body.callback_base }}/api/suggestions/{{ $('Webhook vom Assistenten').item.json.body.suggestion.id }}/reject?erstellt={{ encodeURIComponent($('Webhook vom Assistenten').item.json.body.suggestion.created_at || '') }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Produktionsassistent API (X-Api-Key)"
+        }
+      }
+    },
+    {
+      "name": "Alarm senden",
+      "webhookId": "69a47ab5-de54-4066-84af-754bd33956de",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        640,
+        336
+      ],
       "parameters": {
         "sendTo": "={{ $('Einstellungen').item.json.adresse_alarm }}",
         "subject": "=Kritisch: {{ $json.body.tasks.length }} neue Aufgabe(n) aus Mail \"{{ $json.body.email.subject }}\"",
@@ -186,14 +194,6 @@
           "appendAttribution": false
         }
       },
-      "name": "Alarm senden",
-      "webhookId": "69a47ab5-de54-4066-84af-754bd33956de",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
-      "position": [
-        640,
-        304
-      ],
       "credentials": {
         "gmailOAuth2": {
           "name": "Gmail Produktionsassistent"
@@ -201,96 +201,103 @@
       }
     },
     {
-      "parameters": {
-        "content": "## Produktionsassistent 3: Alarme und Freigaben (Human in the Loop)\nDer Assistent meldet sich per Webhook, wenn ein Vorschlag eine Freigabe braucht (Ersatzmaterial, Bestellung, neuer Auftrag, Auftragsänderung) oder eine kritische Aufgabe entsteht.\n\n**Zeitersparnis:** 3 Minuten je Ausführung (Annahme: Entscheidung direkt aus der Mail, ohne Anmelden und Suchen), eingetragen unter Workflow-Einstellungen.\n\n**Merksatz:** Das System schlägt vor und rechnet vor, ein Mensch entscheidet. Wer im Cockpit schneller ist, gewinnt: Die zweite Entscheidung wird abgelehnt.",
-        "height": 260,
-        "width": 1620,
-        "color": 7
-      },
       "name": "0 Überblick",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -96,
         -608
-      ]
+      ],
+      "parameters": {
+        "content": "## Produktionsassistent 3: Alarme und Freigaben (Human in the Loop)\nDer Assistent meldet sich per Webhook, wenn ein Vorschlag eine Freigabe braucht (Ersatzmaterial, Bestellung, neuer Auftrag, Auftragsänderung) oder eine kritische Aufgabe entsteht.\n\n**Zeitersparnis:** 3 Minuten je Ausführung (Annahme: Entscheidung direkt aus der Mail, ohne Anmelden und Suchen), eingetragen unter Workflow-Einstellungen.\n\n**Merksatz:** Das System schlägt vor und rechnet vor, ein Mensch entscheidet. Wer im Cockpit schneller ist, gewinnt: Die zweite Entscheidung wird abgelehnt.",
+        "height": 260,
+        "width": 1620,
+        "color": 7
+      }
     },
     {
-      "parameters": {
-        "content": "## 1 Auslöser: Webhook\nPOST vom Assistenten an `/webhook/produktionsassistent`.\n\nGesichert mit **Header Auth (X-Api-Key)**: Nur der Assistent darf hier etwas auslösen.\n\n**Warum Webhook?** Der Assistent weiß sofort, wann etwas wichtig ist. Kein Abfragen nötig.\n\n**Einstellungen** (darunter): Mailadressen und Adresse des Assistenten an einer Stelle. Beim Teilen nur dort ändern; alle anderen Nodes lesen die Werte von hier.",
-        "height": 792,
-        "width": 300,
-        "color": 5
-      },
       "name": "1 Auslöser",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -96,
         -320
-      ]
-    },
-    {
+      ],
       "parameters": {
-        "content": "## 2 Router\nIF: Ist es ein Vorschlag?\n\n**Ja:** Freigabe per Mail (oben).\n**Nein:** kritische Aufgaben, Alarm-Mail (unten).\n\n**Merksatz:** Erst einordnen, dann den passenden Weg gehen.",
+        "content": "## 1 Auslöser: Webhook\nPOST vom Assistenten an `/webhook/produktionsassistent`.\n\nGesichert mit **Header Auth (X-Api-Key)**: Nur der Assistent darf hier etwas auslösen.\n\n**Warum Webhook?** Der Assistent weiß sofort, wann etwas wichtig ist. Kein Abfragen nötig.\n\n**Einstellungen** (darunter): Mailadressen und Adresse des Assistenten an einer Stelle. Beim Teilen nur dort ändern; alle anderen Nodes lesen die Werte von hier.",
         "height": 792,
         "width": 300,
-        "color": 6
-      },
+        "color": 5
+      }
+    },
+    {
       "name": "2 Router",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         224,
         -320
-      ]
+      ],
+      "parameters": {
+        "content": "## 2 Router\nIF: Ist es ein Vorschlag?\n\n**Ja:** Freigabe per Mail (oben).\n**Nein:** kritische Aufgaben, Alarm-Mail (unten).\n\n**Merksatz:** Erst einordnen, dann den passenden Weg gehen.",
+        "height": 792,
+        "width": 300,
+        "color": 6
+      }
     },
     {
-      "parameters": {
-        "content": "## 3a Freigabe per Mail (Send and Wait)\nGmail an **+freigabe** mit Titel, Begründung und Hinweis, ob der Kunde zustimmen muss. Zwei Knöpfe: Approve oder Disapprove.\n\nDer Workflow wartet, bis ein Mensch klickt. IF wertet die Antwort aus.",
-        "height": 320,
-        "width": 460,
-        "color": 4
-      },
       "name": "3a Freigabe",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         544,
         -320
-      ]
+      ],
+      "parameters": {
+        "content": "## 3a Freigabe per Mail (Send and Wait)\nGmail an **+freigabe** mit Titel, Begründung und Hinweis, ob der Kunde zustimmen muss. Zwei Knöpfe: Approve oder Disapprove.\n\nDer Workflow wartet, bis ein Mensch klickt. IF wertet die Antwort aus.",
+        "height": 448,
+        "width": 460,
+        "color": 4
+      }
     },
     {
-      "parameters": {
-        "content": "## 4 Entscheidung zurückmelden\nHTTP Request an den Assistenten: `/accept` bei Approve, `/reject` nur bei ausdrücklichem Disapprove.\n\n**Wartezeit abgelaufen (2 Tage):** keine Rückmeldung. Der Vorschlag bleibt im Cockpit offen. Schweigen ist kein Nein.\n\nIm Protokoll steht danach „n8n (Freigabe-Mail)“.",
-        "height": 528,
-        "width": 646,
-        "color": 2
-      },
       "name": "4 Rückmeldung",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         1024,
         -320
-      ]
+      ],
+      "parameters": {
+        "content": "## 4 Entscheidung zurückmelden\nHTTP Request an den Assistenten: `/accept` bei Approve, `/reject` nur bei ausdrücklichem Disapprove.\n\n**Wartezeit abgelaufen (2 Tage):** keine Rückmeldung. Der Vorschlag bleibt im Cockpit offen. Schweigen ist kein Nein.\n\nIm Protokoll steht danach „n8n (Freigabe-Mail)“.\n\n**Prüfzeichen:** Der Erstellungszeitpunkt des Vorschlags geht mit. Gehört die Mail zu einem früheren Stand (z. B. nach „Demo zurücksetzen“), lehnt der Assistent ab.",
+        "height": 528,
+        "width": 646,
+        "color": 2
+      }
     },
     {
-      "parameters": {
-        "content": "## 3b Alarm bei kritischen Aufgaben\nGmail an **+alarm** mit Zusammenfassung der Mail und den kritischen Aufgaben samt Frist.\n\nNur Information, keine Entscheidung: Die Aufgaben stehen im Cockpit unter „Als Nächstes angehen“.",
-        "height": 356,
-        "width": 460,
-        "color": 3
-      },
       "name": "3b Alarm",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         544,
-        112
-      ]
+        144
+      ],
+      "parameters": {
+        "content": "## 3b Alarm bei kritischen Aufgaben\nGmail an **+alarm** mit Zusammenfassung der Mail und den kritischen Aufgaben samt Frist.\n\nNur Information, keine Entscheidung: Die Aufgaben stehen im Cockpit unter „Als Nächstes angehen“.",
+        "height": 356,
+        "width": 460,
+        "color": 3
+      }
     },
     {
+      "name": "Ausdrücklich abgelehnt?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1104,
+        64
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -314,16 +321,16 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "name": "Ausdrücklich abgelehnt?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        1104,
-        16
-      ]
+      }
     },
     {
+      "name": "Einstellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        240
+      ],
       "parameters": {
         "assignments": {
           "assignments": [
@@ -355,14 +362,385 @@
         },
         "includeOtherFields": true,
         "options": {}
+      }
+    },
+    {
+      "name": "Entscheidung vom Assistenten",
+      "webhookId": "3ae67816-631b-41ed-82da-c18653cc7427",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -192,
+        944
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "produktionsassistent-entscheidung",
+        "authentication": "headerAuth",
+        "options": {}
       },
-      "name": "Einstellungen",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Produktionsassistent Webhook (X-Api-Key)"
+        }
+      }
+    },
+    {
+      "name": "Einstellungen Entscheidung",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        0,
-        240
-      ]
+        32,
+        944
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bbba4096-0640-4b49-b2e4-260f6d2e9352",
+              "name": "adresse_freigabe",
+              "value": "DEINE-ADRESSE+freigabe@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "9bab623b-c3df-462a-9be0-05923a6ed15e",
+              "name": "n8n_api_url",
+              "value": "http://localhost:5678/api/v1",
+              "type": "string"
+            },
+            {
+              "id": "e967ae26-9b28-49e6-a8f9-9b5c7c7ed978",
+              "name": "workflow3_id",
+              "value": "LT9LUYxdoo69CtsC",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "name": "Wartende Freigaben holen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        400,
+        944
+      ],
+      "parameters": {
+        "url": "={{ $json.n8n_api_url }}/executions?workflowId={{ $json.workflow3_id }}&status=waiting&includeData=true&limit=100",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "n8nApi",
+        "options": {}
+      },
+      "credentials": {
+        "n8nApi": {
+          "name": "n8n API (eigene Instanz)"
+        }
+      }
+    },
+    {
+      "name": "Passende Freigabe finden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        944
+      ],
+      "parameters": {
+        "jsCode": "// Sucht in Workflow 3 die wartende Freigabe-Mail zu genau diesem Vorschlag (Nummer und Erstellungszeitpunkt, wie das Prüfzeichen)\nconst s = $('Einstellungen Entscheidung').first().json.body.suggestion;\nconst list = $input.first().json.data || [];\nconst out = [];\nfor (const e of list) {\n  const b = e.data?.resultData?.runData?.['Webhook vom Assistenten']?.[0]?.data?.main?.[0]?.[0]?.json?.body?.suggestion;\n  if (b && String(b.id) === String(s.id) && b.created_at === s.created_at) out.push({ json: { execution_id: String(e.id) } });\n}\nreturn out; // leer: Freigabe wurde schon per Mail entschieden, dann ist nichts zu tun"
+      }
+    },
+    {
+      "name": "Freigabe-Mail suchen",
+      "webhookId": "126cec00-22ae-4d02-8e22-8424b4eabfcd",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "alwaysOutputData": true,
+      "position": [
+        848,
+        944
+      ],
+      "parameters": {
+        "operation": "getAll",
+        "limit": 20,
+        "simple": false,
+        "filters": {
+          "q": "=to:{{ $('Einstellungen Entscheidung').first().json.adresse_freigabe }} subject:\"Freigabe nötig\" after:{{ Math.floor(DateTime.fromSQL($('Einstellungen Entscheidung').first().json.body.suggestion.created_at, { zone: 'Europe/Berlin' }).toSeconds()) - 120 }}"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail Produktionsassistent"
+        }
+      }
+    },
+    {
+      "name": "Knopf in der Mail finden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1056,
+        944
+      ],
+      "parameters": {
+        "jsCode": "// Die Freigabe-Mail enthält die Knöpfe Approve und Disapprove als Links auf genau diese wartende Ausführung.\n// Angenommen -> Approve, abgelehnt oder hinfällig -> Disapprove. Workflow 3 läuft dann ganz normal weiter.\nconst s = $('Einstellungen Entscheidung').first().json.body.suggestion;\nconst execId = $('Passende Freigabe finden').first().json.execution_id;\nconst approved = s.status === 'angenommen';\nfor (const m of $input.all()) {\n  const html = m.json.html || m.json.textAsHtml || '';\n  if (!html.includes('/webhook-waiting/' + execId + '/')) continue;\n  const link = (html.match(/href=\"([^\"]+)\"/g) || []).map((h) => h.slice(6, -1).replace(/&amp;/g, '&'))\n    .find((l) => l.includes('/webhook-waiting/' + execId + '/') && l.includes('approved=' + approved));\n  if (link) return [{ json: { link, message_id: m.json.id, execution_id: execId, knopf: approved ? 'Approve' : 'Disapprove' } }];\n}\nreturn [{ json: { link: null, execution_id: execId } }]; // Mail nicht gefunden: Ausführung stattdessen beenden"
+      }
+    },
+    {
+      "name": "Knopf gefunden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1280,
+        944
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a38f21e1-6d8f-4d36-9645-13602f3e86b9",
+              "leftValue": "={{ !!$json.link }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Knopf in der Mail auslösen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1504,
+        832
+      ],
+      "parameters": {
+        "url": "={{ $json.link }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "text/html,application/xhtml+xml"
+            },
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Freigabe in n8n beenden",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1504,
+        1056
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Einstellungen Entscheidung').first().json.n8n_api_url }}/executions/{{ $json.execution_id }}/stop",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "n8nApi",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "n8nApi": {
+          "name": "n8n API (eigene Instanz)"
+        }
+      }
+    },
+    {
+      "name": "Als gelesen markieren",
+      "webhookId": "36dcbb73-8222-4065-a58b-25c9ab0e5284",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1728,
+        832
+      ],
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $('Knopf in der Mail finden').item.json.message_id }}"
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail Produktionsassistent"
+        }
+      }
+    },
+    {
+      "name": "Entscheidung in Gmail vermerken",
+      "webhookId": "77ad76b3-12bb-44b8-8a42-6c4d2eb3c0a5",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1936,
+        832
+      ],
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Knopf in der Mail finden').item.json.message_id }}",
+        "emailType": "text",
+        "message": "=Erledigt: Vorschlag #{{ $('Einstellungen Entscheidung').first().json.body.suggestion.id }} ist {{ $('Einstellungen Entscheidung').first().json.body.suggestion.status }}{{ $('Einstellungen Entscheidung').first().json.body.suggestion.decided_by ? ' (' + $('Einstellungen Entscheidung').first().json.body.suggestion.decided_by + ')' : '' }}, am {{ $('Einstellungen Entscheidung').first().json.body.suggestion.decided_at }}.\n\nDie Entscheidung wurde im Cockpit getroffen und hier automatisch mit {{ $('Knopf in der Mail finden').item.json.knopf }} übernommen. Die Knöpfe oben sind damit erledigt.\n\nAutomatisch vermerkt vom KI-Produktionsassistenten (n8n Workflow 8).",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail Produktionsassistent"
+        }
+      }
+    },
+    {
+      "name": "5 Entscheidung aus dem Cockpit",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        688
+      ],
+      "parameters": {
+        "content": "## 5 Entscheidung aus dem Cockpit (zweiter Auslöser)\nWird im Cockpit über einen Vorschlag entschieden (angenommen, abgelehnt) oder wird er hinfällig, meldet die App das an diesen Webhook.\nDieser Strang sucht die **wartende Freigabe dieses Workflows** zum Vorschlag (Nummer + Erstellungszeitpunkt), findet die Freigabe-Mail über ihren Link und **löst den passenden Knopf aus** (angenommen → Approve, sonst Disapprove), genau wie ein Mensch.\nDie wartende Ausführung oben läuft dadurch normal zu Ende (Annehmen/Ablehnen, die App meldet „schon entschieden“). Danach wird die Mail in Gmail **als gelesen markiert und im Verlauf beantwortet**.\nNotfall: Mail nicht gefunden → Ausführung über die n8n-API beenden (canceled).",
+        "height": 210,
+        "width": 820
+      }
+    },
+    {
+      "name": "Vorschlag merken",
+      "type": "n8n-nodes-base.executionData",
+      "typeVersion": 1,
+      "position": [
+        576,
+        -176
+      ],
+      "parameters": {
+        "dataToSave": {
+          "values": [
+            {
+              "key": "vorschlag",
+              "value": "=#{{ $json.body.suggestion.id }}"
+            },
+            {
+              "key": "art",
+              "value": "Freigabe-Mail"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Vorschlag merken (Entscheidung)",
+      "type": "n8n-nodes-base.executionData",
+      "typeVersion": 1,
+      "position": [
+        224,
+        944
+      ],
+      "parameters": {
+        "dataToSave": {
+          "values": [
+            {
+              "key": "vorschlag",
+              "value": "=#{{ $json.body.suggestion.id }}"
+            },
+            {
+              "key": "art",
+              "value": "=Entscheidung im Cockpit: {{ $json.body.suggestion.status }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Fehlertest?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        150,
+        410
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "57567dc3-9abd-4780-b13d-3f2695fbe47e",
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "fehlertest",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Absichtlicher Fehler (Test)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        400,
+        500
+      ],
+      "parameters": {
+        "errorMessage": "Absichtlicher Fehlertest aus dem Demo-Drehbuch: Workflow 0 (Fehlerbehandlung) soll jetzt eine Alarm-Mail schicken. Im ERP wurde nichts geändert."
+      }
+    },
+    {
+      "name": "6 Fehlertest",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        120,
+        620
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 120,
+        "content": "## 6 Fehlertest (Demo)\nDer Knopf „Fehler auslösen“ im Demo-Drehbuch schickt die Meldung **fehlertest**. Dann bricht der Workflow hier **absichtlich** ab, und Workflow 0 (Fehlerbehandlung) schickt eine Alarm-Mail. Im ERP wird nichts geändert."
+      }
     }
   ],
   "connections": {
@@ -381,7 +759,7 @@
       "main": [
         [
           {
-            "node": "Freigabe per Gmail",
+            "node": "Vorschlag merken",
             "type": "main",
             "index": 0
           }
@@ -438,6 +816,152 @@
     },
     "Einstellungen": {
       "main": [
+        [
+          {
+            "node": "Fehlertest?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entscheidung vom Assistenten": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen Entscheidung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einstellungen Entscheidung": {
+      "main": [
+        [
+          {
+            "node": "Vorschlag merken (Entscheidung)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wartende Freigaben holen": {
+      "main": [
+        [
+          {
+            "node": "Passende Freigabe finden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passende Freigabe finden": {
+      "main": [
+        [
+          {
+            "node": "Freigabe-Mail suchen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freigabe-Mail suchen": {
+      "main": [
+        [
+          {
+            "node": "Knopf in der Mail finden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knopf in der Mail finden": {
+      "main": [
+        [
+          {
+            "node": "Knopf gefunden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knopf gefunden?": {
+      "main": [
+        [
+          {
+            "node": "Knopf in der Mail auslösen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Freigabe in n8n beenden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knopf in der Mail auslösen": {
+      "main": [
+        [
+          {
+            "node": "Als gelesen markieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Als gelesen markieren": {
+      "main": [
+        [
+          {
+            "node": "Entscheidung in Gmail vermerken",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vorschlag merken": {
+      "main": [
+        [
+          {
+            "node": "Freigabe per Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vorschlag merken (Entscheidung)": {
+      "main": [
+        [
+          {
+            "node": "Wartende Freigaben holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehlertest?": {
+      "main": [
+        [
+          {
+            "node": "Absichtlicher Fehler (Test)",
+            "type": "main",
+            "index": 0
+          }
+        ],
         [
           {
             "node": "Ist Vorschlag?",

@@ -2,6 +2,13 @@
   "name": "Produktionsassistent 7: Mail als Kunde/Lieferant senden",
   "nodes": [
     {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "produktionsassistent-senden",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
       "name": "Auftrag aus dem Assistenten",
       "webhookId": "41682032-be9f-4378-b106-6eb84fd3fc3d",
       "type": "n8n-nodes-base.webhook",
@@ -10,13 +17,6 @@
         0,
         0
       ],
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "produktionsassistent-senden",
-        "authentication": "headerAuth",
-        "responseMode": "lastNode",
-        "options": {}
-      },
       "credentials": {
         "httpHeaderAuth": {
           "name": "Produktionsassistent Webhook (X-Api-Key)"
@@ -24,13 +24,6 @@
       }
     },
     {
-      "name": "Plus-Absender an +produktion?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        300,
-        0
-      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -54,16 +47,16 @@
           ]
         },
         "options": {}
-      }
+      },
+      "name": "Plus-Absender an +produktion?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        304,
+        0
+      ]
     },
     {
-      "name": "Über Gmail senden",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [
-        600,
-        -60
-      ],
       "parameters": {
         "method": "POST",
         "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
@@ -76,6 +69,13 @@
           "timeout": 30000
         }
       },
+      "name": "Über Gmail senden",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        624,
+        -16
+      ],
       "credentials": {
         "gmailOAuth2": {
           "name": "Gmail Produktionsassistent"
@@ -83,64 +83,64 @@
       }
     },
     {
+      "parameters": {
+        "content": "## Produktionsassistent 7: Mail als Kunde oder Lieferant senden\nIm Postfach des ERP kann man Testfälle **aus Kundensicht** abschicken (z. B. als +autowerk). Die Mail läuft echt über Gmail, Workflow 1 holt sie wieder ab und der Assistent analysiert sie.\n\nDer Assistent baut die fertige Mail, n8n verschickt sie mit dem Gmail-Zugang. Im Team braucht niemand das Google-Passwort.",
+        "height": 240,
+        "width": 980,
+        "color": 7
+      },
       "name": "0 Überblick",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -100,
-        -420
-      ],
-      "parameters": {
-        "content": "## Produktionsassistent 7: Mail als Kunde oder Lieferant senden\nIm Postfach des ERP kann man Testfälle **aus Kundensicht** abschicken (z. B. als +autowerk). Die Mail läuft echt über Gmail, Workflow 1 holt sie wieder ab und der Assistent analysiert sie.\n\nDer Assistent baut die fertige Mail, n8n verschickt sie mit dem Gmail-Zugang. Im Team braucht niemand das Google-Passwort.",
-        "width": 980,
-        "height": 240,
-        "color": 7
-      }
+        -96,
+        -416
+      ]
     },
     {
+      "parameters": {
+        "content": "## 1 Webhook\nGeschützt mit Header-Schlüssel (X-Api-Key). Nur der Assistent kennt ihn.",
+        "height": 360,
+        "width": 300,
+        "color": 5
+      },
       "name": "1 Auslöser",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -100,
+        -96,
         -160
-      ],
-      "parameters": {
-        "content": "## 1 Webhook\nGeschützt mit Header-Schlüssel (X-Api-Key). Nur der Assistent kennt ihn.",
-        "width": 300,
-        "height": 360,
-        "color": 5
-      }
+      ]
     },
     {
+      "parameters": {
+        "content": "## 2 Zweite Prüfung\nAbsender muss eine Plus-Adresse sein, Empfänger das Eingangspostfach (+produktion). Sonst wird nichts verschickt.",
+        "height": 360,
+        "width": 300,
+        "color": 3
+      },
       "name": "2 Prüfung",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        220,
+        224,
         -160
-      ],
-      "parameters": {
-        "content": "## 2 Zweite Prüfung\nAbsender muss eine Plus-Adresse sein, Empfänger das Eingangspostfach (+produktion). Sonst wird nichts verschickt.",
-        "width": 300,
-        "height": 360,
-        "color": 3
-      }
+      ]
     },
     {
+      "parameters": {
+        "content": "## 3 Gmail-API\nSchickt die fertige Mail (raw) über das Gmail-Konto des Projekts. Absender = Plus-Adresse (in Gmail unter \"Send mail as\" eingerichtet).",
+        "height": 360,
+        "width": 320,
+        "color": 4
+      },
       "name": "3 Senden",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        540,
+        544,
         -160
-      ],
-      "parameters": {
-        "content": "## 3 Gmail-API\nSchickt die fertige Mail (raw) über das Gmail-Konto des Projekts. Absender = Plus-Adresse (in Gmail unter \"Send mail as\" eingerichtet).",
-        "width": 320,
-        "height": 360,
-        "color": 4
-      }
+      ]
     }
   ],
   "connections": {
